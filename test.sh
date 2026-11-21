@@ -6,8 +6,10 @@ lab=$variant
 case "$variant" in
     2|3|4|5|6) classes=build/lab$lab; main_class=lab$lab.Main ;;
     3-optimized) lab=3; classes=build/lab3-optimized; main_class=lab3.MainOptimized ;;
-    *) echo 'Номер лабораторной должен быть от 2 до 6' >&2; exit 1 ;;
+    7|8) classes='target/parallel-labs.jar:target/dependency/*'; main_class=lab$lab.Main ;;
+    *) echo 'Номер лабораторной должен быть от 2 до 8' >&2; exit 1 ;;
 esac
+mkdir -p build
 test_dir=$(mktemp -d "build/lab$lab-test.XXXXXX")
 trap 'rm -rf "$test_dir"' EXIT HUP INT TERM
 
@@ -140,7 +142,7 @@ if [ "$lab" != 2 ]; then
     fi
     run_lab "$test_dir/many files" > "$test_dir/actual.txt"
     diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
-    if [ "$lab" = 5 ] || [ "$lab" = 6 ] || [ "$variant" = 3-optimized ]; then
+    if [ "$lab" = 5 ] || [ "$lab" = 6 ] || [ "$lab" = 8 ] || [ "$variant" = 3-optimized ]; then
         for workers in 1 3; do
             run_lab "$test_dir/many files" "$workers" > "$test_dir/actual.txt"
             diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"

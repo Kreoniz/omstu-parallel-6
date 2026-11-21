@@ -2,24 +2,41 @@
 java = "openjdk-27.0.0"
 
 [tasks.build]
-description = "Скомпилировать все лабораторные независимо"
-depends = ["build:lab2", "build:lab3", "build:lab3-optimized", "build:lab4", "build:lab5", "build:lab6"]
+description = "Скомпилировать все лабораторные"
+depends = [
+  "build:lab2",
+  "build:lab3",
+  "build:lab3-optimized",
+  "build:lab4",
+  "build:lab5",
+  "build:lab6",
+  "build:frameworks",
+]
 
 [tasks.test]
-description = "Проверить лабораторные 2–6"
+description = "Проверить лабораторные 2–8"
 depends = ["build"]
-run = ["./test.sh 2", "./test.sh 3", "./test.sh 3-optimized", "./test.sh 4", "./test.sh 5", "./test.sh 6"]
+run = [
+  "./test.sh 2",
+  "./test.sh 3",
+  "./test.sh 3-optimized",
+  "./test.sh 4",
+  "./test.sh 5",
+  "./test.sh 6",
+  "./test.sh 7",
+  "./test.sh 8",
+]
 
 [tasks.spring]
-description = "Запустить выбранную лабораторную на Spring: spring [2–6] [потоки]"
+description = "Запустить выбранную лабораторную на Spring: spring [2–8] [потоки]"
 raw = true
 run = '''
 #!/bin/sh
 set -eu
 lab=${1:-2}
 case "$lab" in
-    2|3|4|5|6) ;;
-    *) echo 'Номер лабораторной должен быть от 2 до 6' >&2; exit 1 ;;
+    2|3|4|5|6|7|8) ;;
+    *) echo 'Номер лабораторной должен быть от 2 до 8' >&2; exit 1 ;;
 esac
 if [ "$#" -gt 0 ]; then shift; fi
 mkdir -p build
@@ -214,3 +231,46 @@ exec java -cp build/lab6 lab6.Main "$@"
 description = "Проверить лабораторную 6"
 depends = ["build:lab6"]
 run = "./test.sh 6"
+
+[tasks."build:frameworks"]
+description = "Собрать лабораторные на Hadoop и Akka"
+tools.maven = "3.9.16"
+run = "mvn --batch-mode --no-transfer-progress package org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
+
+[tasks.lab7]
+description = "Локальный Hadoop MapReduce"
+depends = ["build:frameworks"]
+raw = true
+run = '''
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
+    mkdir -p build
+    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
+fi
+exec java -cp 'target/parallel-labs.jar:target/dependency/*' lab7.Main "$@"
+'''
+
+[tasks."test:lab7"]
+description = "Проверить лабораторную 7"
+depends = ["build:frameworks"]
+run = "./test.sh 7"
+
+[tasks.lab8]
+description = "Пул акторов Akka и один reducer"
+depends = ["build:frameworks"]
+raw = true
+run = '''
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
+    mkdir -p build
+    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
+fi
+exec java -cp 'target/parallel-labs.jar:target/dependency/*' lab8.Main "$@"
+'''
+
+[tasks."test:lab8"]
+description = "Проверить лабораторную 8"
+depends = ["build:frameworks"]
+run = "./test.sh 8"
