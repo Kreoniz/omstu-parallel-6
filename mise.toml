@@ -28,7 +28,7 @@ run = [
 ]
 
 [tasks.spring]
-description = "Запустить выбранную лабораторную на Spring: spring [2–8] [потоки]"
+description = "Запустить выбранную лабораторную на Spring: spring [2–8] [потоки] [ёмкость очередей № 6]"
 raw = true
 run = '''
 #!/bin/sh
@@ -215,7 +215,7 @@ javac -encoding UTF-8 -Xlint:all -d build/lab6 src/common/InheritanceIndex.java 
 """
 
 [tasks.lab6]
-description = "Map-Reduce через две BlockingQueue"
+description = "Map-Reduce через две BlockingQueue: lab6 [папка] [потоки] [ёмкость очередей]"
 depends = ["build:lab6"]
 raw = true
 run = '''

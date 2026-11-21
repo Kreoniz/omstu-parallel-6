@@ -155,12 +155,40 @@ if [ "$lab" != 2 ]; then
             test ! -s "$test_dir/actual.txt"
             test -s "$test_dir/error.txt"
         done
-        if run_lab examples/project 2 extra > "$test_dir/actual.txt" 2> "$test_dir/error.txt"; then
+        if [ "$lab" = 6 ]; then
+            set -- 2 1 extra
+        else
+            set -- 2 extra
+        fi
+        if run_lab examples/project "$@" > "$test_dir/actual.txt" 2> "$test_dir/error.txt"; then
             echo 'Лишние аргументы должны завершать программу с ошибкой' >&2
             exit 1
         fi
         test ! -s "$test_dir/actual.txt"
         test -s "$test_dir/error.txt"
+    fi
+
+    if [ "$lab" = 6 ]; then
+        for workers in 1 3; do
+            run_lab "$test_dir/many files" "$workers" 1 > "$test_dir/actual.txt"
+            diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
+        done
+        run_lab "$test_dir/empty" 3 1 > "$test_dir/actual.txt"
+        test ! -s "$test_dir/actual.txt"
+        if run_lab "$test_dir/invalid" 3 1 > "$test_dir/actual.txt" 2> "$test_dir/error.txt"; then
+            echo 'Ошибка синтаксиса с ограниченными очередями должна завершать программу с ошибкой' >&2
+            exit 1
+        fi
+        test ! -s "$test_dir/actual.txt"
+        test -s "$test_dir/error.txt"
+        for capacity in 0 -1 invalid; do
+            if run_lab examples/project 2 "$capacity" > "$test_dir/actual.txt" 2> "$test_dir/error.txt"; then
+                echo 'Неверная ёмкость очередей должна завершать программу с ошибкой' >&2
+                exit 1
+            fi
+            test ! -s "$test_dir/actual.txt"
+            test -s "$test_dir/error.txt"
+        done
     fi
 fi
 echo "Проверки лабораторной $variant пройдены"

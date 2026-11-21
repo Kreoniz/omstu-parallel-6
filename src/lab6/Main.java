@@ -17,8 +17,9 @@ public class Main {
     private static final FileTask STOP = new FileTask(null);
 
     public static void main(String[] args) throws Exception {
-        if (args.length > 2) {
-            throw new IllegalArgumentException("Использование: lab6.Main [папка Java-проекта] [число потоков]");
+        if (args.length > 3) {
+            throw new IllegalArgumentException(
+                "Использование: lab6.Main [папка Java-проекта] [число потоков] [ёмкость очередей]");
         }
         Path root = Path.of(args.length == 0 ? "build/spring-framework" : args[0]);
         int workerCount = args.length < 2
@@ -27,9 +28,13 @@ public class Main {
         if (workerCount < 1) {
             throw new IllegalArgumentException("Число потоков должно быть положительным");
         }
+        int queueCapacity = args.length < 3 ? Integer.MAX_VALUE : Integer.parseInt(args[2]);
+        if (queueCapacity < 1) {
+            throw new IllegalArgumentException("Ёмкость очередей должна быть положительной");
+        }
         List<Path> files = InheritanceIndex.findJavaFiles(root);
-        BlockingQueue<FileTask> tasks = new LinkedBlockingQueue<>();
-        BlockingQueue<FileResult> results = new LinkedBlockingQueue<>();
+        BlockingQueue<FileTask> tasks = new LinkedBlockingQueue<>(queueCapacity);
+        BlockingQueue<FileResult> results = new LinkedBlockingQueue<>(queueCapacity);
         List<Thread> workers = new ArrayList<>();
 
         for (int i = 0; i < workerCount; i++) {
@@ -41,13 +46,11 @@ public class Main {
         Map<String, Set<String>> index = new TreeMap<>();
         IOException failure = null;
         try {
-            for (Path file : files) {
-                tasks.put(new FileTask(file));
-            }
-            for (int i = 0; i < workerCount; i++) {
-                tasks.put(STOP);
-            }
-            for (int i = 0; i < files.size(); i++) {
+            int sent = 0;
+            for (int received = 0; received < files.size(); received++) {
+                while (sent < files.size() && tasks.offer(new FileTask(files.get(sent)))) {
+                    sent++;
+                }
                 FileResult result = results.take();
                 if (result.failure() == null) {
                     InheritanceIndex.mergeIndex(index, result.index());
@@ -55,6 +58,9 @@ public class Main {
                     failure = new IOException("Не удалось обработать файл: " + result.file(),
                         result.failure());
                 }
+            }
+            for (int i = 0; i < workerCount; i++) {
+                tasks.put(STOP);
             }
         } catch (InterruptedException interrupted) {
             for (Thread worker : workers) {
