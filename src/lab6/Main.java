@@ -49,15 +49,11 @@ public class Main {
             }
             for (int i = 0; i < files.size(); i++) {
                 FileResult result = results.take();
-                if (result.failure() != null) {
-                    if (failure == null) {
-                        failure = new IOException("Не удалось обработать файл: " + result.file(),
-                            result.failure());
-                    } else {
-                        failure.addSuppressed(result.failure());
-                    }
-                } else {
+                if (result.failure() == null) {
                     InheritanceIndex.mergeIndex(index, result.index());
+                } else if (failure == null) {
+                    failure = new IOException("Не удалось обработать файл: " + result.file(),
+                        result.failure());
                 }
             }
         } catch (InterruptedException interrupted) {
