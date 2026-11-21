@@ -34,7 +34,7 @@ description = "Скомпилировать только лабораторну�
 run = """
 rm -rf build/lab2
 mkdir -p build/lab2
-javac -encoding UTF-8 -Xlint:all -d build/lab2 src/lab2/Main.java
+javac -encoding UTF-8 -Xlint:all -d build/lab2 src/common/InheritanceIndex.java src/lab2/Main.java
 """
 
 [tasks.lab2]
@@ -61,7 +61,7 @@ description = "Скомпилировать только лабораторну�
 run = """
 rm -rf build/lab3
 mkdir -p build/lab3
-javac -encoding UTF-8 -Xlint:all -d build/lab3 src/lab3/Main.java
+javac -encoding UTF-8 -Xlint:all -d build/lab3 src/common/InheritanceIndex.java src/lab3/Main.java
 """
 
 [tasks.lab3]
@@ -89,7 +89,7 @@ description = "Скомпилировать независимый пакетн�
 run = """
 rm -rf build/lab3-optimized
 mkdir -p build/lab3-optimized
-javac -encoding UTF-8 -Xlint:all -d build/lab3-optimized src/lab3/Main-optimized.java
+javac -encoding UTF-8 -Xlint:all -d build/lab3-optimized src/common/InheritanceIndex.java src/lab3/Main-optimized.java
 """
 
 [tasks.lab3-optimized]
@@ -142,7 +142,7 @@ description = "Скомпилировать только лабораторну�
 run = """
 rm -rf build/lab4
 mkdir -p build/lab4
-javac -encoding UTF-8 -Xlint:all -d build/lab4 src/lab4/Main.java
+javac -encoding UTF-8 -Xlint:all -d build/lab4 src/common/InheritanceIndex.java src/lab4/Main.java
 """
 
 [tasks.lab4]
@@ -168,7 +168,7 @@ description = "Скомпилировать только лабораторну�
 run = """
 rm -rf build/lab5
 mkdir -p build/lab5
-javac -encoding UTF-8 -Xlint:all -d build/lab5 src/lab5/Main.java
+javac -encoding UTF-8 -Xlint:all -d build/lab5 src/common/InheritanceIndex.java src/lab5/Main.java
 """
 
 [tasks.lab5]
@@ -194,7 +194,7 @@ description = "Скомпилировать только лабораторну�
 run = """
 rm -rf build/lab6
 mkdir -p build/lab6
-javac -encoding UTF-8 -Xlint:all -d build/lab6 src/lab6/Main.java
+javac -encoding UTF-8 -Xlint:all -d build/lab6 src/common/InheritanceIndex.java src/lab6/Main.java
 """
 
 [tasks.lab6]
