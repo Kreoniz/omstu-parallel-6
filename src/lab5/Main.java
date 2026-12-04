@@ -18,8 +18,8 @@ public class Main {
         }
         Path root = Path.of(args.length == 0 ? "build/spring-framework" : args[0]);
         int workerCount = args.length < 2
-            ? Math.min(4, Runtime.getRuntime().availableProcessors())
-            : Integer.parseInt(args[1]);
+                ? Math.min(4, Runtime.getRuntime().availableProcessors())
+                : Integer.parseInt(args[1]);
         if (workerCount < 1) {
             throw new IllegalArgumentException("Число потоков должно быть положительным");
         }
