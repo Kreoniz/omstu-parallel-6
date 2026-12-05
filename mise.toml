@@ -215,7 +215,7 @@ javac -encoding UTF-8 -Xlint:all -d build/lab6 src/common/InheritanceIndex.java 
 """
 
 [tasks.lab6]
-description = "Map-Reduce через две BlockingQueue: lab6 [папка] [потоки] [ёмкость очередей]"
+description = "Map-Reduce: lab6 [папка] [число парсеров, по умолчанию 1] [ёмкость очередей, по умолчанию 16]"
 depends = ["build:lab6"]
 raw = true
 run = '''
