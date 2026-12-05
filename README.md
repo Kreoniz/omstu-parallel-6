@@ -22,7 +22,7 @@ mise run lab7
 mise run lab8
 ```
 
-Все команды `mise run lab2` … `mise run lab8` по умолчанию анализируют Spring Framework из `build/spring-framework`. При первом запуске выбранная задача скачивает исходники; остальные работы используют уже скачанную папку. Сборка № 7 и № 8 использует Maven, который mise устанавливает для задачи `build:frameworks`. Для другой папки:
+Все команды `mise run lab2` … `mise run lab8` по умолчанию анализируют Spring Framework из `build/spring-framework`. При первом запуске выбранная задача скачивает исходники; остальные работы используют уже скачанную папку. Для № 7 нужен запущенный Docker. Задача `build:frameworks` использует Maven внутри Docker при сборке № 7 и на хосте при сборке № 8. Для другой папки:
 
 ```sh
 mise run lab2 /путь/к/Java-проекту
@@ -38,9 +38,9 @@ mise run lab8 /путь/к/Java-проекту 4
 
 Небольшой пример доступен по явному пути: `mise run lab2 examples/project` (номер от 2 до 8).
 
-`mise run` без имени задачи запускает лабораторную № 2 на Spring. № 2–6 собираются в отдельные папки `build/labN`. Для № 7–8 Maven собирает `target/parallel-labs.jar` и копирует библиотеки в `target/dependency`. Все команды определены в [mise.toml](mise.toml), список с описаниями доступен через `mise tasks`.
+`mise run` без имени задачи запускает лабораторную № 2 на Spring. № 2–6 собираются в отдельные папки `build/labN`. № 7 собирается в образ `omstu-parallel-lab7`. Для № 8 Maven собирает `target/parallel-labs.jar` и копирует библиотеки в `target/dependency`. Все команды определены в [mise.toml](mise.toml), список с описаниями доступен через `mise tasks`.
 
-Для № 2–6 доступны задачи вида `mise run build:lab3`, для № 7–8 — `mise run build:frameworks`. Проверку отдельной лабораторной можно запустить через `mise run test:labN`. `mise run build` собирает все работы, `mise run test` проверяет все работы.
+Для № 2–7 доступны задачи вида `mise run build:labN`, для № 8 — `mise run build:frameworks`. Проверку отдельной лабораторной можно запустить через `mise run test:labN`. `mise run build` собирает все работы, `mise run test` проверяет все работы.
 
 Java LSP читает корень исходников `src` и зависимости из [pom.xml](pom.xml). В уже открытом Neovim проект можно перечитать командой `:lsp restart jdtls`.
 
@@ -218,11 +218,16 @@ mise run bench:lab3 build/spring-framework 4
 
 Реализация: [src/lab7/Main.java](src/lab7/Main.java).
 
-Драйвер записывает URI файлов во временный список. Hadoop `NLineInputFormat` делит список между мапперами, и каждый вызов `map` строит локальный индекс одного файла через `common.InheritanceIndex`. Hadoop группирует пары «родитель, наследник» по родителю. Один `Reducer` удаляет повторы и сохраняет типы без наследников. Драйвер считывает результат, печатает отсортированный индекс и удаляет временную папку. Для локального задания достаточно Java и библиотек Maven.
+Драйвер записывает URI файлов во временный список. Hadoop `NLineInputFormat` делит список между мапперами, и каждый вызов `map` строит локальный индекс одного файла через `common.InheritanceIndex`. Hadoop группирует пары «родитель, наследник» по родителю. Один `Reducer` удаляет повторы и сохраняет типы без наследников. Драйвер считывает результат, печатает отсортированный индекс и удаляет временную папку.
+
+Первая команда анализирует Spring Framework, вторая — небольшой пример.
 
 ```sh
+mise run lab7
 mise run lab7 examples/project
 ```
+
+Задача собирает образ по [Dockerfile](Dockerfile) с JDK из `mise.toml`, передаёт Java-файлы в контейнер и запускает Hadoop в локальном режиме. Индекс выводится в stdout. Для отдельной сборки образа есть `mise run build:lab7`.
 
 ## Лабораторная № 8: Akka Typed
 

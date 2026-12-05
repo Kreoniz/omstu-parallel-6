@@ -10,6 +10,7 @@ depends = [
   "build:lab4",
   "build:lab5",
   "build:lab6",
+  "build:lab7",
   "build:frameworks",
 ]
 
@@ -237,23 +238,40 @@ description = "Собрать лабораторные на Hadoop и Akka"
 tools.maven = "3.9.16"
 run = "mvn --batch-mode --no-transfer-progress package org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
 
+[tasks."build:lab7"]
+description = "Собрать Docker-образ лабораторной 7"
+run = "docker build --tag omstu-parallel-lab7 . >&2"
+
 [tasks.lab7]
-description = "Локальный Hadoop MapReduce"
-depends = ["build:frameworks"]
+description = "Локальный Hadoop MapReduce в Docker"
+depends = ["build:lab7"]
 raw = true
 run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    mkdir -p build
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "$#" -gt 1 ]; then
+    echo 'Использование: mise run lab7 [папка Java-проекта]' >&2
+    exit 1
 fi
-exec java -cp 'target/parallel-labs.jar:target/dependency/*' lab7.Main "$@"
+project=${1-build/spring-framework}
+project=${project:-.}
+if [ "$#" -eq 0 ] && [ ! -d "$project" ]; then
+    mkdir -p build
+    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git "$project"
+fi
+if [ ! -d "$project" ]; then
+    printf 'Нет папки проекта: %s\n' "$project" >&2
+    exit 1
+fi
+cd -- "$(realpath -- "$project")"
+find . -name '*.java' -xtype f -print0 |
+    tar --create --file=- --dereference --null --files-from=- |
+    docker run --rm --interactive omstu-parallel-lab7
 '''
 
 [tasks."test:lab7"]
-description = "Проверить лабораторную 7"
-depends = ["build:frameworks"]
+description = "Проверить лабораторную 7 в Docker"
+depends = ["build:lab7"]
 run = "./test.sh 7"
 
 [tasks.lab8]
