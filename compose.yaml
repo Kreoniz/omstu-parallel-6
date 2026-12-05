@@ -1,0 +1,4 @@
+services:
+  lab7:
+    build: .
+    image: omstu-parallel-lab7

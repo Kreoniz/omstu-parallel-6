@@ -6,7 +6,8 @@ lab=$variant
 case "$variant" in
     2|3|4|5|6) classes=build/lab$lab; main_class=lab$lab.Main ;;
     3-optimized) lab=3; classes=build/lab3-optimized; main_class=lab3.MainOptimized ;;
-    7|8) classes='target/parallel-labs.jar:target/dependency/*'; main_class=lab$lab.Main ;;
+    7) ;;
+    8) classes='target/parallel-labs.jar:target/dependency/*'; main_class=lab8.Main ;;
     *) echo 'Номер лабораторной должен быть от 2 до 8' >&2; exit 1 ;;
 esac
 mkdir -p build
@@ -14,7 +15,11 @@ test_dir=$(mktemp -d "build/lab$lab-test.XXXXXX")
 trap 'rm -rf "$test_dir"' EXIT HUP INT TERM
 
 run_lab() {
-    timeout 60s java -cp "$classes" "$main_class" "$@"
+    if [ "$lab" = 7 ]; then
+        timeout 60s mise run --skip-deps lab7 "$@"
+    else
+        timeout 60s java -cp "$classes" "$main_class" "$@"
+    fi
 }
 
 if [ "$lab" = 3 ]; then
@@ -51,8 +56,10 @@ EOF
 fi
 run_lab examples/project > "$test_dir/actual.txt"
 diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
-mise run "lab$variant" examples/project > "$test_dir/actual.txt"
-diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
+if [ "$lab" != 7 ]; then
+    mise run "lab$variant" examples/project > "$test_dir/actual.txt"
+    diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
+fi
 javac -encoding UTF-8 -d "$test_dir/classes" examples/project/*.java
 
 if [ "$lab" = 3 ]; then
