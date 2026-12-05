@@ -11,5 +11,6 @@ WORKDIR /app
 COPY --from=build /opt/java /opt/java
 COPY --from=build /app/target/parallel-labs.jar ./
 COPY --from=build /app/target/dependency/ ./dependency/
-COPY docker/lab7.sh ./
-ENTRYPOINT ["/bin/sh", "/app/lab7.sh"]
+ADD https://github.com/spring-projects/spring-framework.git#v7.0.9 /project
+ENTRYPOINT ["/opt/java/bin/java", "-cp", "/app/parallel-labs.jar:/app/dependency/*", "lab7.Main"]
+CMD ["/project"]

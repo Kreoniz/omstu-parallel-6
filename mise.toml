@@ -40,6 +40,9 @@ case "$lab" in
     *) echo 'Номер лабораторной должен быть от 2 до 8' >&2; exit 1 ;;
 esac
 if [ "$#" -gt 0 ]; then shift; fi
+if [ "$lab" = 7 ] && [ "$#" -eq 0 ]; then
+    exec mise run lab7
+fi
 mkdir -p build
 if [ ! -d build/spring-framework ]; then
     git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
@@ -239,34 +242,36 @@ tools.maven = "3.9.16"
 run = "mvn --batch-mode --no-transfer-progress package org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
 
 [tasks."build:lab7"]
-description = "Собрать Docker-образ лабораторной 7"
-run = "docker build --tag omstu-parallel-lab7 . >&2"
+description = "Собрать образ лабораторной 7 через Docker Compose"
+run = "docker compose build lab7 >&2"
 
 [tasks.lab7]
-description = "Локальный Hadoop MapReduce в Docker"
+description = "Локальный Hadoop MapReduce через Docker Compose"
 depends = ["build:lab7"]
 raw = true
 run = '''
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 if [ "$#" -gt 1 ]; then
     echo 'Использование: mise run lab7 [папка Java-проекта]' >&2
     exit 1
 fi
-project=${1-build/spring-framework}
-project=${project:-.}
-if [ "$#" -eq 0 ] && [ ! -d "$project" ]; then
-    mkdir -p build
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git "$project"
+if [ "$#" -eq 0 ]; then
+    exec docker compose run --rm -T lab7
 fi
+project=${1:-.}
 if [ ! -d "$project" ]; then
     printf 'Нет папки проекта: %s\n' "$project" >&2
     exit 1
 fi
-cd -- "$(realpath -- "$project")"
-find . -name '*.java' -xtype f -print0 |
-    tar --create --file=- --dereference --null --files-from=- |
-    docker run --rm --interactive omstu-parallel-lab7
+project=$(realpath -- "$project")
+sources=$(mktemp -d)
+trap 'rm -rf -- "$sources"' EXIT
+(
+    cd -- "$project"
+    find . -name '*.java' -xtype f -exec cp --dereference --parents --target-directory="$sources" -- {} +
+)
+docker compose run --rm -T --volume "$sources:/project:ro,z" lab7
 '''
 
 [tasks."test:lab7"]

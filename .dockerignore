@@ -4,5 +4,3 @@
 !pom.xml
 !src/
 !src/**
-!docker/
-!docker/lab7.sh
