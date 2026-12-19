@@ -246,12 +246,39 @@ docker compose run --rm -T lab7 > build/index-docker.txt
 
 Реализация: [src/lab8/Main.java](src/lab8/Main.java).
 
-Master-actor отправляет задания в пул через `Routers.pool`. Актор-исполнитель разбирает один файл и отправляет локальный индекс отдельному актору `IndexReducer`. Только reducer изменяет общий индекс. После получения всех результатов он передаёт индекс в `main`, который завершает `ActorSystem` и печатает вывод.
+[Пошаговый разбор с кодом и симулятором](guide.html#akka). В примере шесть файлов и два исполнителя. Проверь, что изменится, если один из них закончит первым.
 
 ```sh
 mise run lab8 --example --workers 2
 mise run lab8 --workers 2
 ```
+
+Master создаёт одного сборщика и маршрутизатор с пулом из двух акторов. Для каждого файла master отправляет маршрутизатору задание. В нём есть путь к файлу и адрес сборщика.
+
+```java
+router.tell(new FileTask(file, reducer));
+```
+
+Маршрутизатор выбирает одного исполнителя. Тот строит локальный индекс и отправляет результат прямо сборщику.
+
+```java
+FileResult result = parseFile(task.file());
+task.reducer().tell(result);
+```
+
+Вызов `tell` не ждёт обработки. Даже если оба исполнителя отправят результаты одновременно, Akka вызовет метод `accept` одного и того же `IndexReducer` для них по очереди. Только этот актор меняет общий индекс и счётчик.
+
+```java
+InheritanceIndex.mergeIndex(index, result.index());
+remaining--;
+
+if (remaining == 0) {
+    completed.complete(index);
+    return Behaviors.stopped();
+}
+```
+
+В начале `remaining` равен числу файлов. Например, `Document.java` объявляет два класса, но даёт один ответ. После шести успешных ответов `completed.get()` вернёт индекс главному потоку. При ошибке парсера он получит исключение.
 
 ## Лабораторная № 9 · Apache Spark
 

@@ -1,131 +1,769 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>От двух очередей к Spark · Защита № 7–9</title>
-<style>
-:root {color-scheme:light dark;--ink:var(--foreground,light-dark(#14263b,#e0e9fa));--soft:var(--muted-foreground,light-dark(#52647a,#acbbce));--line:var(--border,light-dark(#d5dfe6,#384751));--blue:light-dark(#1956b8,#88baff);--green:light-dark(#00705b,#67dbbd);--wash:color-mix(in srgb,var(--blue) 7%,transparent)}
-body{margin:auto;max-width:760px;font:16px/1.58 var(--font-sans,system-ui);color:var(--ink)}
-h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(28px,6vw,43px);margin:12px 0}h2{font-size:25px;margin:1.6em 0 .45em}
-header,article,footer{margin:24px 12px}a{color:var(--blue)}p{margin:.65em 0}small,.tag{font-size:12px;letter-spacing:.07em;color:var(--soft);font-weight:650;text-transform:uppercase}
-code,pre,.pairs{font: .9em/1.6 var(--font-mono,ui-monospace,monospace);overflow-wrap:anywhere}pre{padding:14px;background:var(--wash);white-space:pre-wrap;border-radius:8px}
-nav,.tabs,.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}nav{gap:16px}button{font:inherit;font-size:14px;color:inherit;background:transparent;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
-button:hover{border-color:var(--blue)}button[aria-pressed=true]{color:var(--blue);background:var(--wash);border-color:currentColor;font-weight:650}
-#demo{margin:20px 0;border-block:1px solid var(--line);padding:16px 0}
-.bar{margin:0 0 14px;justify-content:space-between}label{font-size:14px}input{accent-color:var(--blue)}
-#stage{margin:14px 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}
-.lane{border-left:3px solid var(--blue);background:var(--wash);padding:10px 12px;border-radius:0 8px 8px 0}
-.lane:nth-child(even){border-color:var(--green)}.lane b{color:var(--green)}.lane p{font-size:14px;margin:.25em 0}
-#explain{font-size:15px}#next{color:var(--blue);font-weight:620}#progress{color:var(--soft);font-size:13px}
-details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:620}
-aside{padding:4px 16px;border-left:3px solid var(--green);margin:1em 0}
-@media(max-width:500px){#demo{margin:14px 8px}button{padding:6px 9px}}
-</style>
-<header>
-<small>Параллельное и распределённое программирование · № 7–9</small>
-<h1>Кто соберёт всех наследников?</h1>
-<nav><a href="#demo">По шагам</a><a href="#hadoop">Hadoop</a><a href="#akka">Akka</a><a href="#spark">Spark</a><a href="exam.html">Билеты</a></nav>
-<p>Представь поиск по коду в IDE. Для <code>Base</code> нужно показать все прямые реализации. Объявление <code>Base</code> может находиться в одном файле, а каждый наследник — в своём. Файлы легко читать параллельно. Как собрать вместе сведения, которые нашли разные машины?</p>
-<p>В №6 уже есть первая версия решения. Как в Go, у тебя два канала, пул горутин и один владелец итоговой map. Задание — путь, ответ — маленький индекс. Теперь представь, что исходники лежат на сотне машин и один процесс уже не успевает принимать все ответы.</p>
-</header>
-<section id="demo">
-<div class="bar"><strong>Как работает MapReduce</strong><label><input id="duplicate" type="checkbox" checked> Повторить связь с B</label></div>
-<div class="tabs" id="steps"></div>
-<div aria-live="polite">
-<div id="stage"></div>
-<p id="explain"></p>
-</div>
-<div class="bar" style="margin:0"><span id="progress"></span><button id="next"></button></div>
-</section>
-<script>
-const byId=id=>document.getElementById(id);
-const names=['Файлы','Map','Shuffle + Sort','Reduce'];
-let step=0;
-function render(){
-  const files=[['A','Base'],['B','Base'],['C','A']];
-  if(byId('duplicate').checked)files.push(['B','Base']);
-  const rows=files.flatMap(([child,parent])=>[[parent,child],[child,'']]);
-  const keys=[...new Set(rows.map(pair=>pair[0]))].sort();
-  const values=key=>rows.filter(([k])=>k===key).map(([,v])=>v);
-  const lanes=[];
-  function lane(name,data){lanes.push('<div class="lane"><div class="tag">'+name+'</div><div class="pairs">'+data+'</div></div>')}
-  if(step<2){
-    for(let i=0;i<2;i++){
-      const part=files.slice(i*2,i*2+2);
-      lane('Участок '+(i+1),part.map(([c,p])=>step===0
-        ? 'class '+c+' extends <b>'+p+'</b> {}'
-        : '(<b>'+p+'</b>, '+c+') &nbsp; ('+c+', ∅)').join('<br>'));
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>От двух очередей к Spark · Защита № 7–9</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: var(--foreground, light-dark(#14263b, #e0e9fa));
+      --soft: var(--muted-foreground, light-dark(#52647a, #acbbce));
+      --line: var(--border, light-dark(#d5dfe6, #384751));
+      --blue: light-dark(#1956b8, #88baff);
+      --green: light-dark(#00705b, #67dbbd);
+      --wash: color-mix(in srgb, var(--blue) 7%, transparent);
     }
-  } else {
-    lane(step===2?'Группы по ключу':'Итоговый индекс',keys.map(k=>{
-      const list=values(k);
-      const output=step===2?'['+list.map(v=>v||'∅').join(', ')+']':[...new Set(list.filter(Boolean))].sort().join(', ');
-      return '<b>'+k+'</b> → '+output;
-    }).join('<br>'));
-  }
-  const texts=[
-    'Нужно найти прямых наследников каждого класса. Base приходит из библиотеки. '+(byId('duplicate').checked?'Вторая B — копия файла из соседней папки. Изменит ли она ответ?':'Копия B отключена. Каким будет список наследников Base?'),
-    'Каждый файл порождает несколько записей. Из A extends Base получаем (Base, A). Пара (B, ∅) сохраняет тип B, у которого нет наследников. Здесь ∅ обозначает пустой Text.',
-    'Hadoop отправляет все записи с одинаковым ключом одному reducer и сортирует по ключу. Для A встретились и пустая отметка, и настоящий наследник C. Порядок значений внутри группы не гарантирован.',
-    'Для каждого ключа отбрасываем пустые отметки и объединяем имена в TreeSet. B и C остаются в индексе с пустым множеством. Измени переключатель и проверь, почему повтор не влияет на ответ.'
-  ];
-  byId('stage').innerHTML=lanes.join('');
-  byId('explain').textContent=texts[step];
-  byId('progress').textContent='Шаг '+(step+1)+' / 4 · '+[files.length+' файла',rows.length+' пар',keys.length+' ключа','3 уникальные связи'][step];
-  byId('next').textContent=step===3?'Сначала ↺':names[step+1]+' →';
-  [...byId('steps').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===step));
-}
-names.forEach((name,i)=>{
-  const btn=document.createElement('button');
-  btn.textContent=name;btn.onclick=()=>{step=i;render()};byId('steps').append(btn);
-});
-byId('next').onclick=()=>{step=(step+1)%4;render()};
-byId('duplicate').onchange=render;
-render();
-</script>
-<article>
-<h2>MapReduce через SQL и TypeScript</h2>
-<p>Один вызов <b>map</b> выдаёт от нуля до многих пар. Ближайшая операция в JS — <code>flatMap</code>. Затем нужен аналог <code>GROUP BY parent</code>. В одной программе достаточно словаря. В кластере приходится физически пересылать данные между узлами. Этот обмен называют <b>shuffle</b>. Наконец, <b>reduce</b> сворачивает значения одного ключа в результат.</p>
-<pre>const pairs = files.flatMap(parseJava)
+    body {
+      margin: auto;
+      max-width: 760px;
+      font: 16px/1.58 var(--font-sans, system-ui);
+      color: var(--ink);
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(28px, 6vw, 43px);
+      margin: 12px 0;
+    }
+    h2 {
+      font-size: 25px;
+      margin: 1.6em 0 0.45em;
+    }
+    header,
+    article,
+    footer {
+      margin: 24px 12px;
+    }
+    a {
+      color: var(--blue);
+    }
+    p {
+      margin: 0.65em 0;
+    }
+    small,
+    .tag {
+      font-size: 12px;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      font-weight: 650;
+      text-transform: uppercase;
+    }
+    code,
+    pre,
+    .pairs {
+      font: 0.9em/1.6 var(--font-mono, ui-monospace, monospace);
+      overflow-wrap: anywhere;
+    }
+    pre {
+      padding: 14px;
+      background: var(--wash);
+      white-space: pre-wrap;
+      border-radius: 8px;
+    }
+    nav,
+    .tabs,
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    nav {
+      gap: 16px;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+    }
+    button:hover {
+      border-color: var(--blue);
+    }
+    button[aria-pressed="true"] {
+      color: var(--blue);
+      background: var(--wash);
+      border-color: currentColor;
+      font-weight: 650;
+    }
+    #demo {
+      margin: 20px 0;
+      border-block: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    .bar {
+      margin: 0 0 14px;
+      justify-content: space-between;
+    }
+    label {
+      font-size: 14px;
+    }
+    input {
+      accent-color: var(--blue);
+    }
+    #stage {
+      margin: 14px 0 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+      gap: 8px;
+    }
+    .lane {
+      border-left: 3px solid var(--blue);
+      background: var(--wash);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+    .lane:nth-child(even) {
+      border-color: var(--green);
+    }
+    .lane b {
+      color: var(--green);
+    }
+    .lane p {
+      font-size: 14px;
+      margin: 0.25em 0;
+    }
+    #explain {
+      font-size: 15px;
+    }
+    #next {
+      color: var(--blue);
+      font-weight: 620;
+    }
+    #progress {
+      color: var(--soft);
+      font-size: 13px;
+    }
+    details {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 620;
+    }
+    aside {
+      padding: 4px 16px;
+      border-left: 3px solid var(--green);
+      margin: 1em 0;
+    }
+    @media (max-width: 500px) {
+      #demo {
+        margin: 14px 8px;
+      }
+      button {
+        padding: 6px 9px;
+      }
+    }
+    #actor-demo {
+      margin: 24px 0;
+      padding: 16px 0;
+      border-block: 1px solid var(--line);
+      font-size: 15px;
+    }
+    #actor-demo .bar {
+      margin: 0 0 8px;
+    }
+    .actor-workers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .actor-workers code {
+      display: block;
+      margin: 4px 0 10px;
+    }
+    #actor-demo button {
+      color: var(--blue);
+      font-weight: 550;
+    }
+    #actor-demo button:disabled {
+      color: var(--soft);
+      border-color: var(--line);
+      cursor: default;
+      font-weight: 400;
+    }
+    .mailbox {
+      margin: 16px 0;
+    }
+    #pending {
+      white-space: pre-wrap;
+      margin-top: 3px;
+    }
+    .actor-state {
+      border-left: 3px solid var(--green);
+      background: color-mix(in srgb, var(--green) 7%, transparent);
+      padding: 12px;
+      border-radius: 0 8px 8px 0;
+    }
+    #base-row {
+      font-weight: 650;
+      color: var(--green);
+      margin: 8px 0;
+    }
+    #current-java {
+      font-size: 13px;
+      margin: 12px 0;
+    }
+    #actor-note {
+      margin-bottom: 0;
+    }
+    h4 {
+      margin: 24px 0 10px;
+    }
+  </style>
+  <header>
+    <small>Параллельное и распределённое программирование · № 7–9</small>
+    <h1>Кто соберёт всех наследников?</h1>
+    <nav>
+      <a href="#demo">По шагам</a><a href="#hadoop">Hadoop</a><a href="#akka">Akka</a
+      ><a href="#spark">Spark</a><a href="exam.html">Билеты</a>
+    </nav>
+    <p>
+      Представь поиск по коду в IDE. Для <code>Base</code> нужно показать все прямые реализации. Объявление
+      <code>Base</code> может находиться в одном файле, а каждый наследник — в своём. Файлы легко читать
+      параллельно. Как собрать вместе сведения, которые нашли разные машины?
+    </p>
+    <p>
+      В №6 уже есть первая версия решения. Как в Go, у тебя два канала, пул горутин и один владелец итоговой
+      map. Задание — путь, ответ — маленький индекс. Теперь представь, что исходники лежат на сотне машин и
+      один процесс уже не успевает принимать все ответы.
+    </p>
+  </header>
+  <section id="demo">
+    <div class="bar">
+      <strong>Как работает MapReduce</strong
+      ><label><input id="duplicate" type="checkbox" checked /> Повторить связь с B</label>
+    </div>
+    <div class="tabs" id="steps"></div>
+    <div aria-live="polite">
+      <div id="stage"></div>
+      <p id="explain"></p>
+    </div>
+    <div class="bar" style="margin: 0"><span id="progress"></span><button id="next"></button></div>
+  </section>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const names = ["Файлы", "Map", "Shuffle + Sort", "Reduce"];
+    let step = 0;
+    function render() {
+      const files = [
+        ["A", "Base"],
+        ["B", "Base"],
+        ["C", "A"],
+      ];
+      if (byId("duplicate").checked) files.push(["B", "Base"]);
+      const rows = files.flatMap(([child, parent]) => [
+        [parent, child],
+        [child, ""],
+      ]);
+      const keys = [...new Set(rows.map((pair) => pair[0]))].sort();
+      const values = (key) => rows.filter(([k]) => k === key).map(([, v]) => v);
+      const lanes = [];
+      function lane(name, data) {
+        lanes.push(
+          '<div class="lane"><div class="tag">' + name + '</div><div class="pairs">' + data + "</div></div>",
+        );
+      }
+      if (step < 2) {
+        for (let i = 0; i < 2; i++) {
+          const part = files.slice(i * 2, i * 2 + 2);
+          lane(
+            "Участок " + (i + 1),
+            part
+              .map(([c, p]) =>
+                step === 0
+                  ? "class " + c + " extends <b>" + p + "</b> {}"
+                  : "(<b>" + p + "</b>, " + c + ") &nbsp; (" + c + ", ∅)",
+              )
+              .join("<br>"),
+          );
+        }
+      } else {
+        lane(
+          step === 2 ? "Группы по ключу" : "Итоговый индекс",
+          keys
+            .map((k) => {
+              const list = values(k);
+              const output =
+                step === 2
+                  ? "[" + list.map((v) => v || "∅").join(", ") + "]"
+                  : [...new Set(list.filter(Boolean))].sort().join(", ");
+              return "<b>" + k + "</b> → " + output;
+            })
+            .join("<br>"),
+        );
+      }
+      const texts = [
+        "Нужно найти прямых наследников каждого класса. Base приходит из библиотеки. " +
+          (byId("duplicate").checked
+            ? "Вторая B — копия файла из соседней папки. Изменит ли она ответ?"
+            : "Копия B отключена. Каким будет список наследников Base?"),
+        "Каждый файл порождает несколько записей. Из A extends Base получаем (Base, A). Пара (B, ∅) сохраняет тип B, у которого нет наследников. Здесь ∅ обозначает пустой Text.",
+        "Hadoop отправляет все записи с одинаковым ключом одному reducer и сортирует по ключу. Для A встретились и пустая отметка, и настоящий наследник C. Порядок значений внутри группы не гарантирован.",
+        "Для каждого ключа отбрасываем пустые отметки и объединяем имена в TreeSet. B и C остаются в индексе с пустым множеством. Измени переключатель и проверь, почему повтор не влияет на ответ.",
+      ];
+      byId("stage").innerHTML = lanes.join("");
+      byId("explain").textContent = texts[step];
+      byId("progress").textContent =
+        "Шаг " +
+        (step + 1) +
+        " / 4 · " +
+        [files.length + " файла", rows.length + " пар", keys.length + " ключа", "3 уникальные связи"][step];
+      byId("next").textContent = step === 3 ? "Сначала ↺" : names[step + 1] + " →";
+      [...byId("steps").children].forEach((btn, i) => btn.setAttribute("aria-pressed", i === step));
+    }
+    names.forEach((name, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = name;
+      btn.onclick = () => {
+        step = i;
+        render();
+      };
+      byId("steps").append(btn);
+    });
+    byId("next").onclick = () => {
+      step = (step + 1) % 4;
+      render();
+    };
+    byId("duplicate").onchange = render;
+    render();
+  </script>
+  <article>
+    <h2>MapReduce через SQL и TypeScript</h2>
+    <p>
+      Один вызов <b>map</b> выдаёт от нуля до многих пар. Ближайшая операция в JS — <code>flatMap</code>.
+      Затем нужен аналог <code>GROUP BY parent</code>. В одной программе достаточно словаря. В кластере
+      приходится физически пересылать данные между узлами. Этот обмен называют <b>shuffle</b>. Наконец,
+      <b>reduce</b> сворачивает значения одного ключа в результат.
+    </p>
+    <pre>
+const pairs = files.flatMap(parseJava)
 const groups = Map.groupBy(pairs, ([parent]) =&gt; parent)
 for (const [parent, rows] of groups) {
   const names = rows.map(([, child]) =&gt; child).filter(Boolean)
   console.log(parent, [...new Set(names)].sort())
-}</pre>
-<p>Замени парсер разбиением строки на слова, а множества суммой. Строки «go go» и «go java» дают <code>go → [1,1,1]</code>, <code>java → [1]</code>. Ответ — 3 и 1. Так №1 превращается в классический Word Count. Локально можно заранее сложить две единицы. Для среднего передавай пару (сумма, количество), иначе группы разного размера получат одинаковый вес.</p>
-<h2 id="hadoop">№7 · Зачем нужен Hadoop</h2>
-<p>Допустим, каждый день надо пересчитать статистику по 10 ТБ логов. Один диск при 200 МБ/с только на чтение потратит почти 14 часов. Сто независимых дисков теоретически сократят его до 8 минут 20 секунд. Это нижняя оценка для чтения. Ещё нужны CPU, пересылка, запись и обработка сбоев. Прогонять весь сырой поток через один сервер дорого.</p>
-<p><b>HDFS</b> раскладывает файлы по блокам и хранит копии на разных DataNode. NameNode знает, где какие блоки. <b>YARN</b> распределяет ресурсы между приложениями. ResourceManager выдаёт ресурсы, NodeManager на узле запускает контейнеры, ApplicationMaster координирует конкретное приложение. <b>MapReduce</b> описывает работу с данными. Можно запланировать чтение ближе к блоку, переслать только промежуточные пары и повторить задачу после потери узла.</p>
-<aside><p>Если упал mapper после записи локального результата, этот кусок можно вычислить заново из доступной копии входа. Прямой вызов платёжного API из map при повторе опасен. Для внешних эффектов нужна идемпотентность.</p></aside>
-<p>Открой <a href="src/lab7/Main.java">lab7/Main.java</a>. <code>runJob</code> пишет манифест URI. <code>NLineInputFormat</code> делит его на участки. Один map task читает много строк, на каждую вызывается <code>map</code>. В <code>InheritanceMapper</code> смотри <code>context.write</code>. Затем Hadoop вызывает <code>InheritanceReducer.reduce</code> для каждого ключа. Один reducer обслуживает много ключей. <code>readIndex</code> читает двоичный SequenceFile и готовит печать.</p>
-<p><b>Контрольный прогон Spring.</b> В конце stderr ищи Map input records (9 210 путей), Map output records (25 829 пар), Reduce input groups (14 383 ключа), Reduce output records (20 166 пар). Строк на экране 14 383, потому что несколько наследников одного родителя печатаются вместе.</p>
-<p>Здесь <code>local</code> и <code>file:///</code>. Всё идёт на ноутбуке, без HDFS и YARN. Docker только упаковывает Java и библиотеки. Чтобы перенести решение на кластер, нужно сделать исходники доступными исполнителям, заменить локальное чтение через Path, разделить вывод между reducer и читать все части. У одного очень популярного ключа всё равно будет один ответственный reducer.</p>
-<h2 id="akka">№8 · Кто владеет состоянием</h2>
-<p>В Go можно запустить горутину, которая в цикле читает канал и единолично меняет словарь. У актора эту роль играет обработчик сообщений из mailbox. Адрес для отправки — <code>ActorRef</code>. Один актор обрабатывает сообщения по очереди, даже если диспетчер назначает разные потоки. Разные акторы могут работать одновременно.</p>
-<pre>master ─ FileTask(file, reducer) → router → worker
-                                              ↓
-main ← CompletableFuture ← IndexReducer ← FileResult</pre>
-<p>В <a href="src/lab8/Main.java">lab8/Main.java</a> master создаёт пул и отдельный reducer. <code>tell</code> ставит сообщение в очередь. Исполнитель отправляет ответ напрямую reducer. В <code>accept</code> ровно один владелец меняет TreeMap и remaining. После последнего ответа <code>completed.complete</code> разблокирует main. При ошибке парсера future завершается с исключением. Отправитель больше не меняет переданную Map — record сам по себе не замораживает её содержимое.</p>
-<p>В отличие от №6 с ограниченными очередями здесь master сразу выдаёт весь список. Для миллиона заданий стоило бы выдавать следующую порцию после подтверждений. Ожидание N сообщений предполагает по одному ответу на файл. В распределённом варианте пригодятся ID заданий, дедлайн и защита от дублей.</p>
-<h2 id="spark">№9 · Когда запускается Spark</h2>
-<p>Возьми цепочку вызовов из <a href="src/lab9/Main.java">lab9/Main.java</a>. Driver строит план. RDD — разбитая на части неизменяемая коллекция с описанием того, как получить части. Executor выполняет задачи над этими частями. В кластере ресурсы выделяет менеджер кластера. В <code>local[4]</code> доступны четыре рабочих потока одной JVM.</p>
-<pre>parallelize(files)                 // пути по разделам
+}</pre
+    >
+    <p>
+      Замени парсер разбиением строки на слова, а множества суммой. Строки «go go» и «go java» дают
+      <code>go → [1,1,1]</code>, <code>java → [1]</code>. Ответ — 3 и 1. Так №1 превращается в классический
+      Word Count. Локально можно заранее сложить две единицы. Для среднего передавай пару (сумма, количество),
+      иначе группы разного размера получат одинаковый вес.
+    </p>
+    <h2 id="hadoop">№7 · Зачем нужен Hadoop</h2>
+    <p>
+      Допустим, каждый день надо пересчитать статистику по 10 ТБ логов. Один диск при 200 МБ/с только на
+      чтение потратит почти 14 часов. Сто независимых дисков теоретически сократят его до 8 минут 20 секунд.
+      Это нижняя оценка для чтения. Ещё нужны CPU, пересылка, запись и обработка сбоев. Прогонять весь сырой
+      поток через один сервер дорого.
+    </p>
+    <p>
+      <b>HDFS</b> раскладывает файлы по блокам и хранит копии на разных DataNode. NameNode знает, где какие
+      блоки. <b>YARN</b> распределяет ресурсы между приложениями. ResourceManager выдаёт ресурсы, NodeManager
+      на узле запускает контейнеры, ApplicationMaster координирует конкретное приложение.
+      <b>MapReduce</b> описывает работу с данными. Можно запланировать чтение ближе к блоку, переслать только
+      промежуточные пары и повторить задачу после потери узла.
+    </p>
+    <aside>
+      <p>
+        Если упал mapper после записи локального результата, этот кусок можно вычислить заново из доступной
+        копии входа. Прямой вызов платёжного API из map при повторе опасен. Для внешних эффектов нужна
+        идемпотентность.
+      </p>
+    </aside>
+    <p>
+      Открой <a href="src/lab7/Main.java">lab7/Main.java</a>. <code>runJob</code> пишет манифест URI.
+      <code>NLineInputFormat</code> делит его на участки. Один map task читает много строк, на каждую
+      вызывается <code>map</code>. В <code>InheritanceMapper</code> смотри <code>context.write</code>. Затем
+      Hadoop вызывает <code>InheritanceReducer.reduce</code> для каждого ключа. Один reducer обслуживает много
+      ключей. <code>readIndex</code> читает двоичный SequenceFile и готовит печать.
+    </p>
+    <p>
+      <b>Контрольный прогон Spring.</b> В конце stderr ищи Map input records (9 210 путей), Map output records
+      (25 829 пар), Reduce input groups (14 383 ключа), Reduce output records (20 166 пар). Строк на экране 14
+      383, потому что несколько наследников одного родителя печатаются вместе.
+    </p>
+    <p>
+      Здесь <code>local</code> и <code>file:///</code>. Всё идёт на ноутбуке, без HDFS и YARN. Docker только
+      упаковывает Java и библиотеки. Чтобы перенести решение на кластер, нужно сделать исходники доступными
+      исполнителям, заменить локальное чтение через Path, разделить вывод между reducer и читать все части. У
+      одного очень популярного ключа всё равно будет один ответственный reducer.
+    </p>
+    <h2 id="akka">№8 · Что делает актор, когда ему пишут?</h2>
+
+    <p>
+      Два исполнителя нашли разных наследников одного класса. Первый говорит «у Base есть A», второй — «у Base
+      есть B». Кто запишет оба имени в одну строку?
+    </p>
+    <p>
+      В №6 этой строкой занимался главный поток. Он забирал ответы из <code>BlockingQueue</code> и менял общий
+      словарь. В №8 ту же работу выполняет отдельный <strong>актор IndexReducer</strong>. У него есть свой
+      словарь, очередь входящих сообщений и метод, который обрабатывает один ответ.
+    </p>
+
+    <h3>Если бы мы писали это на Go</h3>
+    <p>
+      Представь одну горутину, которой все исполнители отправляют результаты. Вот упрощённый вариант для
+      успешных ответов.
+    </p>
+    <pre>
+func collect(inbox &lt;-chan FileResult, count int) Index {
+    index := make(Index)
+
+    for range count {
+        result := &lt;-inbox
+        merge(index, result.Index)
+    }
+
+    return index
+}</pre
+    >
+    <p>
+      Запись в канал похожа на <code>tell</code>. Входящая очередь актора называется <b>mailbox</b>. Akka
+      берёт из неё следующее сообщение и вызывает твой обработчик. Для одного актора два таких вызова никогда
+      не выполняются одновременно. Цикл ожидания и выбор потока берёт на себя Akka. При этом
+      <code>tell</code> возвращает управление сразу, а отправка в ограниченный канал Go может ждать свободного
+      места.
+    </p>
+
+    <section id="actor-demo" aria-label="Симуляция работы двух акторов и сборщика">
+      <div class="bar">
+        <strong>Два исполнителя, один общий индекс</strong>
+        <button id="restart-actors">Сначала ↺</button>
+      </div>
+      <p>
+        Два актора разобрали по файлу. Отправь оба ответа и посмотри на строку <code>Base</code>. Затем дай
+        сборщику обработать по одному сообщению.
+      </p>
+      <div class="actor-workers">
+        <div class="lane">
+          <div class="tag">Worker 1 · A.java</div>
+          <code>class A extends Base {}</code>
+          <button data-child="A">Отправить Base → A</button>
+        </div>
+        <div class="lane">
+          <div class="tag">Worker 2 · B.java</div>
+          <code>class B extends Base {}</code>
+          <button data-child="B">Отправить Base → B</button>
+        </div>
+      </div>
+      <div class="mailbox">
+        <div class="tag">↓ Mailbox · очередь ответов</div>
+        <div id="pending" class="pairs"></div>
+      </div>
+      <div class="actor-state">
+        <div class="bar">
+          <strong>IndexReducer</strong>
+          <code id="remaining"></code>
+        </div>
+        <div id="base-row" class="pairs"></div>
+        <button id="receive">Обработать один ответ</button>
+      </div>
+      <div aria-live="polite">
+        <pre id="current-java"></pre>
+        <p id="actor-note"></p>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const demo = document.querySelector("#actor-demo");
+        const workers = [...demo.querySelectorAll("[data-child]")];
+        const receive = demo.querySelector("#receive");
+        const inbox = [];
+        const children = new Set();
+
+        function renderActors(code, note) {
+          for (const button of workers) {
+            const name = button.dataset.child;
+            const sent = inbox.includes(name) || children.has(name);
+            button.disabled = sent;
+            button.textContent = sent ? "Ответ отправлен" : "Отправить Base → " + name;
+          }
+
+          receive.disabled = inbox.length === 0;
+          demo.querySelector("#pending").textContent =
+            inbox.map((name) => "Base → " + name).join("   ·   ") || "Пусто";
+          demo.querySelector("#remaining").textContent = "remaining = " + (workers.length - children.size);
+          demo.querySelector("#base-row").textContent = children.size
+            ? "Base → " + [...children].sort().join(", ")
+            : "В индексе ещё нет Base";
+          demo.querySelector("#current-java").textContent = code;
+          demo.querySelector("#actor-note").textContent = note;
+        }
+
+        function resetActors() {
+          inbox.length = 0;
+          children.clear();
+          renderActors(
+            "router.tell(new FileTask(file, reducer));",
+            "Master раздал задания через router. В каждом задании есть путь к файлу и адрес общего сборщика (reducer).",
+          );
+        }
+
+        for (const button of workers) {
+          button.onclick = () => {
+            inbox.push(button.dataset.child);
+            renderActors(
+              "task.reducer().tell(result);",
+              "Ответ попал в очередь. Исполнитель уже может заняться другим файлом. Общий индекс и счётчик пока не изменились.",
+            );
+          };
+        }
+
+        receive.onclick = () => {
+          const child = inbox.shift();
+          children.add(child);
+          const merge = "InheritanceIndex.mergeIndex(index, result.index());\nremaining--;";
+          if (children.size === workers.length) {
+            renderActors(
+              merge +
+                "\n\nif (remaining == 0) {\n    completed.complete(index);\n    return Behaviors.stopped();\n}",
+              "Оба ответа обработаны. Теперь main получит готовый индекс. Начни сначала и поменяй порядок отправки. TreeSet сохранит оба имени и отсортирует их.",
+            );
+          } else {
+            renderActors(
+              merge,
+              "Reducer добавил " +
+                child +
+                ". Остался один необработанный ответ. Даже если он уже в очереди, main ещё ждёт.",
+            );
+          }
+        };
+        demo.querySelector("#restart-actors").onclick = resetActors;
+        resetActors();
+      })();
+    </script>
+
+    <p>
+      Здесь <code>remaining</code> — число файлов, ответы по которым сборщик ещё не обработал. Это модель
+      одного возможного порядка событий. В реальной программе reducer может начать работу сразу после первого
+      ответа. Здесь для наглядности показан только ключ <code>Base</code>. Каждый ответ в программе содержит
+      весь локальный индекс файла. Счётчик уменьшается на один за файл, независимо от количества найденных
+      классов.
+    </p>
+
+    <h3>Проследим путь одного реального файла</h3>
+    <p>
+      Открой <a href="src/lab8/Main.java">код №8</a> и запусти
+      <code>mise run lab8 --example --workers 2</code>. На входе шесть файлов. Число 2 задаёт размер пула
+      исполнителей. Master, router и reducer в эту двойку не входят. Вся система работает в одной JVM.
+    </p>
+
+    <h4>1. Master указывает, что разобрать и куда ответить</h4>
+    <pre>
+private record FileTask(Path file, ActorRef&lt;FileResult&gt; reducer) {}
+
+private record FileResult(Path file, Map&lt;String, Set&lt;String&gt;&gt; index, Exception failure) {}</pre
+    >
+    <p>
+      <code>ActorRef&lt;FileResult&gt;</code> — адрес, на который разрешено отправить <code>FileResult</code>.
+      Через него нельзя залезть в словарь получателя. В Go можно представить поле
+      <code>ReplyTo chan&lt;- FileResult</code> внутри задания.
+    </p>
+    <pre>
+var collector = IndexReducer.create(files.size(), completed);
+ActorRef&lt;FileResult&gt; reducer = context.spawn(collector, "reducer");
+
+var pool = Routers.pool(workerCount, worker());
+ActorRef&lt;FileTask&gt; router = context.spawn(pool, "workers");
+
+for (Path file : files) {
+    router.tell(new FileTask(file, reducer));
+}</pre
+    >
+    <p>
+      <code>context.spawn</code> запускает дочернего актора и возвращает его адрес. Здесь master создаёт
+      одного сборщика и маршрутизатор с пулом из двух исполнителей. В цикле master отправляет шесть заданий.
+      Router передаёт каждое задание одному исполнителю. Например, один получит <code>Document.java</code>,
+      пока другой разбирает <code>FeaturedDocument.java</code>.
+    </p>
+
+    <h4>2. Worker разбирает файл и отправляет ответ напрямую</h4>
+    <pre>
+FileResult result = parseFile(task.file());
+task.reducer().tell(result);
+
+return Behaviors.same();</pre
+    >
+    <p>
+      Это тело обработчика сообщения. <code>parseFile</code> вызывает знакомый
+      <code>InheritanceIndex.buildIndex</code>. Когда worker вызывает <code>tell</code>, ему не нужно знать,
+      кто ещё отправляет ответы. <code>Behaviors.same()</code> означает «следующее задание обработай так же».
+    </p>
+    <p>
+      В <a href="examples/project/Document.java">Document.java</a> два объявления классов. Посмотри, откуда
+      берутся два имени у Base.
+    </p>
+    <pre>
+public class Document extends Base&lt;String&gt; implements Writable, Identifiable {
+    public static class Attachment extends Base&lt;Integer&gt; {}
+}</pre
+    >
+    <p>
+      В этом ответе есть <code>Base → Attachment, Document</code>, а у самого <code>Document</code> пока
+      пустое множество наследников. Из другого файла приходит <code>Document → FeaturedDocument</code>. Оба
+      ответа пойдут в один mailbox.
+    </p>
+
+    <h4>3. Akka вызывает accept для каждого FileResult</h4>
+    <pre>
+@Override
+public Receive&lt;FileResult&gt; createReceive() {
+    return newReceiveBuilder().onMessage(FileResult.class, this::accept).build();
+}</pre
+    >
+    <p>
+      <code>this::accept</code> регистрирует метод, который Akka вызовет при получении сообщения. Вот успешная
+      ветка этого метода.
+    </p>
+    <pre>
+InheritanceIndex.mergeIndex(index, result.index());
+remaining--;
+
+if (remaining == 0) {
+    completed.complete(index);
+    return Behaviors.stopped();
+}
+
+return this;</pre
+    >
+    <p>
+      Сборщик объединяет множества, поэтому поздний пустой набор не сотрёт <code>FeaturedDocument</code>.
+      После первого ответа осталось пять файлов, после шестого — ноль. <code>return this</code> оставляет
+      сборщика ждать следующее сообщение. <code>Behaviors.stopped()</code> завершает его.
+    </p>
+
+    <h4>4. Главный поток получает готовый словарь</h4>
+    <pre>
+try {
+    return completed.get();
+} finally {
+    system.terminate();
+    terminated.toCompletableFuture().join();
+}</pre
+    >
+    <p>
+      <code>completed</code> похож на Promise в JavaScript. Вызов <code>complete(index)</code> передаёт
+      итоговый словарь ожидающему коду. Здесь <code>get()</code> блокирует главный поток, а исполнители и
+      reducer продолжают работать. После завершения системы <code>main</code> печатает индекс. Если файл не
+      разобрался, worker отправляет сообщение об ошибке, reducer вызывает <code>completeExceptionally</code> и
+      частичный результат не печатается.
+    </p>
+
+    <details>
+      <summary>Зачем всё это, если в №6 уже работали очереди?</summary>
+      <p>
+        Посмотри на <a href="src/lab6/Main.java">processFiles в №6</a>. Там ты вручную запускаешь потоки,
+        вызываешь <code>take()</code> в цикле и посылаешь маркер STOP. В №8 ты задаёшь поведение при получении
+        сообщения. Akka планирует обработчики на пуле потоков и управляет жизненным циклом акторов. Для шести
+        файлов это дополнительная сложность. Та же модель пригодится, например, если у каждого игрового матча
+        есть собственные команды и состояние. Матчи идут параллельно, а два хода в одном матче обрабатываются
+        по очереди.
+      </p>
+    </details>
+    <details>
+      <summary>Где здесь MapReduce и чем это отличается от №7?</summary>
+      <p>
+        Map — разбор каждого файла в локальный индекс. Reduce — слияние индексов в одном акторе. В №7 Hadoop
+        сам группирует записи по ключам. В №8 мы сами выбрали одного получателя для всех ключей. Он может
+        стать узким местом. Отдельной стадии shuffle по родителю здесь нет.
+      </p>
+    </details>
+    <details>
+      <summary>Что будет, если передать рабочим общую TreeMap?</summary>
+      <p>
+        Если два исполнителя начнут записывать в неё параллельно, последовательная обработка у reducer уже не
+        защитит карту. В этой реализации каждый worker создаёт свою карту и после отправки её не меняет. Общую
+        карту до завершения меняет только IndexReducer. Java record не делает вложенную Map неизменяемой.
+      </p>
+    </details>
+    <h2 id="spark">№9 · Когда запускается Spark</h2>
+    <p>
+      Возьми цепочку вызовов из <a href="src/lab9/Main.java">lab9/Main.java</a>. Driver строит план. RDD —
+      разбитая на части неизменяемая коллекция с описанием того, как получить части. Executor выполняет задачи
+      над этими частями. В кластере ресурсы выделяет менеджер кластера. В <code>local[4]</code> доступны
+      четыре рабочих потока одной JVM.
+    </p>
+    <pre>
+parallelize(files)                 // пути по разделам
 .flatMapToPair(Main::parseFile)    // Base → {A, B}
 .reduceByKey(Main::union)          // объединение множеств
-.collectAsMap()                    // действие, результат у driver</pre>
-<p>Преобразования RDD ленивые. Убери действие — разбор файлов не начнётся. <code>reduceByKey</code> может объединять множества внутри раздела до shuffle. Объединение ассоциативно и коммутативно, поэтому порядок слияния не важен. Пустое множество сохраняет ключ листа. <code>collectAsMap</code> допустим, пока индекс помещается у driver. Для большого вывода лучше записывать разделы отдельно.</p>
-<p>Hadoop MapReduce задаёт фиксированную форму задания. В длинной цепочке заданий часто приходится записывать результаты между запусками. Spark планирует граф преобразований, объединяет совместимые операции в стадии, позволяет кешировать повторно используемый RDD и восстанавливать потерянные части по зависимостям. Shuffle и сброс на диск возможны и здесь. Для разового разбора маленького проекта стоимость запуска может перекрыть выигрыш.</p>
-<details><summary>Что меняется в варианте на Flink?</summary><p>В <a href="src/lab9flink/Main.java">lab9flink/Main.java</a> источник конечный. В режиме BATCH оператор keyBy распределяет записи по родителю, reduce выдаёт итог группы. Для бесконечного потока единственного «последнего» ответа не будет. Тогда нужны обновления или окна. Для последовательных версий исходника придётся также убирать устаревшие связи.</p></details>
-<h2>Репетиция защиты</h2>
-<pre>mise run lab7 --example
+.collectAsMap()                    // действие, результат у driver</pre
+    >
+    <p>
+      Преобразования RDD ленивые. Убери действие — разбор файлов не начнётся. <code>reduceByKey</code> может
+      объединять множества внутри раздела до shuffle. Объединение ассоциативно и коммутативно, поэтому порядок
+      слияния не важен. Пустое множество сохраняет ключ листа. <code>collectAsMap</code> допустим, пока индекс
+      помещается у driver. Для большого вывода лучше записывать разделы отдельно.
+    </p>
+    <p>
+      Hadoop MapReduce задаёт фиксированную форму задания. В длинной цепочке заданий часто приходится
+      записывать результаты между запусками. Spark планирует граф преобразований, объединяет совместимые
+      операции в стадии, позволяет кешировать повторно используемый RDD и восстанавливать потерянные части по
+      зависимостям. Shuffle и сброс на диск возможны и здесь. Для разового разбора маленького проекта
+      стоимость запуска может перекрыть выигрыш.
+    </p>
+    <details>
+      <summary>Что меняется в варианте на Flink?</summary>
+      <p>
+        В <a href="src/lab9flink/Main.java">lab9flink/Main.java</a> источник конечный. В режиме BATCH оператор
+        keyBy распределяет записи по родителю, reduce выдаёт итог группы. Для бесконечного потока
+        единственного «последнего» ответа не будет. Тогда нужны обновления или окна. Для последовательных
+        версий исходника придётся также убирать устаревшие связи.
+      </p>
+    </details>
+    <h2>Репетиция защиты</h2>
+    <pre>
+mise run lab7 --example
 mise run lab8 --example --workers 2
 mise run lab9 --example
-mise run test:spring</pre>
-<p><code>--example</code> выбирает шесть файлов в <code>examples/project</code>. Без него программа разбирает Spring Framework. В №8 <code>--workers 2</code> создаёт двух акторов, которым router раздаёт файлы. Master и reducer считаются отдельно. Два актора могут работать на разных потоках JVM, но за каждым не закреплён свой поток. Для Hadoop на Spring в Docker есть команда <code>mise run docker:lab7</code>.</p>
-<p>Перед запуском открой <a href="examples/project/Document.java">Document.java</a>. Он объявляет ещё и вложенный Attachment. Оба наследуют Base с разными параметрами типа. В выводе ожидай <code>Base → Attachment, Document</code>. FeaturedDocument наследует Document напрямую и к Base в индексе не попадёт. Парсер берёт короткие имена, поэтому два одноимённых класса из разных пакетов могут слиться.</p>
-<details><summary>Где именно shuffle в коде №7?</summary><p>Между context.write в mapper и вызовом reduce. Эту часть выполняет Hadoop. При одном reducer все ключи попадают к нему, но группировка всё равно нужна.</p></details>
-<details><summary>Почему у №8 нет ReentrantLock?</summary><p>Доступ к общему индексу ограничен одним актором. Если передать ссылку на изменяемый индекс исполнителям и разрешить запись, это доказательство перестанет работать.</p></details>
-<details><summary>Как увидеть ленивость №9 в логах?</summary><p>В stderr найди collectAsMap, ShuffleMapStage и ResultStage. У первой стадии задачи разбирают исходные разделы, у второй — читают результаты shuffle и заканчивают объединение множеств.</p></details>
-</article>
-<footer><a href="exam.html">Перейти к билетам и 12 кейсам →</a></footer>
+mise run test:spring</pre
+    >
+    <p>
+      <code>--example</code> выбирает шесть файлов в <code>examples/project</code>. Без него программа
+      разбирает Spring Framework. В №8 <code>--workers 2</code> создаёт двух акторов, которым router раздаёт
+      файлы. Master и reducer считаются отдельно. Два актора могут работать на разных потоках JVM, но за
+      каждым не закреплён свой поток. Для Hadoop на Spring в Docker есть команда
+      <code>mise run docker:lab7</code>.
+    </p>
+    <p>
+      Перед запуском открой <a href="examples/project/Document.java">Document.java</a>. Он объявляет ещё и
+      вложенный Attachment. Оба наследуют Base с разными параметрами типа. В выводе ожидай
+      <code>Base → Attachment, Document</code>. FeaturedDocument наследует Document напрямую и к Base в
+      индексе не попадёт. Парсер берёт короткие имена, поэтому два одноимённых класса из разных пакетов могут
+      слиться.
+    </p>
+    <details>
+      <summary>Где именно shuffle в коде №7?</summary>
+      <p>
+        Между context.write в mapper и вызовом reduce. Эту часть выполняет Hadoop. При одном reducer все ключи
+        попадают к нему, но группировка всё равно нужна.
+      </p>
+    </details>
+    <details>
+      <summary>Почему у №8 нет ReentrantLock?</summary>
+      <p>
+        Доступ к общему индексу ограничен одним актором. Если передать ссылку на изменяемый индекс
+        исполнителям и разрешить запись, это доказательство перестанет работать.
+      </p>
+    </details>
+    <details>
+      <summary>Как увидеть ленивость №9 в логах?</summary>
+      <p>
+        В stderr найди collectAsMap, ShuffleMapStage и ResultStage. У первой стадии задачи разбирают исходные
+        разделы, у второй — читают результаты shuffle и заканчивают объединение множеств.
+      </p>
+    </details>
+  </article>
+  <footer><a href="exam.html">Перейти к билетам и 12 кейсам →</a></footer>
 </html>
