@@ -1,6 +1,23 @@
 [tools]
 java = "openjdk-27.0.0"
 
+[vars]
+project_usage = '''
+arg "[project]" help="Папка Java-проекта. По умолчанию Spring Framework v7.0.9"
+flag "--example" help="Взять небольшой проект examples/project"
+'''
+workers_usage = '''
+arg "[count]" hide=#true
+flag "-w --workers <N>" help="Число исполнителей. По умолчанию до четырёх по числу доступных процессоров"
+'''
+capacity_usage = '''
+arg "[size]" hide=#true
+flag "-c --capacity <N>" help="Ёмкость каждой из двух очередей №6. По умолчанию 2147483647"
+'''
+benchmark_usage = 'flag "--benchmark" help="Вывести время разбора вместо индекса"'
+maven_build = "mvn --batch-mode --quiet --no-transfer-progress"
+copy_dependencies = "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime"
+
 [tasks.build]
 description = "Скомпилировать все лабораторные"
 depends = [
@@ -30,45 +47,27 @@ run = [
 ]
 
 [tasks.spring]
-description = "Запустить выбранную лабораторную на Spring: spring [2–9] [потоки] [ёмкость очередей № 6]"
+description = "Запустить лабораторную на Spring Framework"
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-lab=${1:-2}
-case "$lab" in
-    2|3|4|5|6|7|8|9) ;;
-    *) echo 'Номер лабораторной должен быть от 2 до 9' >&2; exit 1 ;;
-esac
-if [ "$#" -gt 0 ]; then shift; fi
-mkdir -p build
-if [ ! -d build/spring-framework ]; then
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec mise run "lab$lab" build/spring-framework "$@"
+usage = '''
+arg "[lab]" help="Номер от 2 до 9. По умолчанию 2"
+arg "[count]" hide=#true
+flag "-w --workers <N>" help="Число исполнителей для №5, №6 и №8"
+{{vars.capacity_usage}}
 '''
+run = "./scripts/run-lab.sh spring"
 
 [tasks."build:lab2"]
 description = "Скомпилировать только лабораторную 2"
-run = """
-rm -rf build/lab2
-mkdir -p build/lab2
-javac -encoding UTF-8 -Xlint:all -d build/lab2 src/common/InheritanceIndex.java src/lab2/Main.java
-"""
+run = "./scripts/build-lab.sh 2"
 
 [tasks.lab2]
 description = "Последовательный обратный индекс Spring или указанной папки"
 alias = "default"
 depends = ["build:lab2"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -cp build/lab2 lab2.Main "$@"
-'''
+usage = "{{vars.project_usage}}"
+run = "./scripts/run-lab.sh java -cp build/lab2 lab2.Main"
 
 [tasks."test:lab2"]
 description = "Проверить лабораторную 2"
@@ -77,26 +76,17 @@ run = "./test.sh 2"
 
 [tasks."build:lab3"]
 description = "Скомпилировать только лабораторную 3"
-run = """
-rm -rf build/lab3
-mkdir -p build/lab3
-javac -encoding UTF-8 -Xlint:all -d build/lab3 src/common/InheritanceIndex.java src/lab3/Main.java
-"""
+run = "./scripts/build-lab.sh 3"
 
 [tasks.lab3]
 description = "Отдельный поток и индекс на каждый файл"
 depends = ["build:lab3"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = --benchmark ]; }; then
-    if [ ! -d build/spring-framework ]; then
-        git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-    fi
-fi
-exec java -cp build/lab3 lab3.Main "$@"
+usage = '''
+{{vars.project_usage}}
+{{vars.benchmark_usage}}
 '''
+run = "./scripts/run-lab.sh java -cp build/lab3 lab3.Main"
 
 [tasks."test:lab3"]
 description = "Проверить лабораторную 3"
@@ -105,26 +95,19 @@ run = "./test.sh 3"
 
 [tasks."build:lab3-optimized"]
 description = "Скомпилировать независимый пакетный вариант лабораторной 3"
-run = """
-rm -rf build/lab3-optimized
-mkdir -p build/lab3-optimized
-javac -encoding UTF-8 -Xlint:all -d build/lab3-optimized src/common/InheritanceIndex.java src/lab3/Main-optimized.java
-"""
+run = "./scripts/build-lab.sh 3-optimized"
 
 [tasks.lab3-optimized]
-description = "Пакетный разбор Spring: [--benchmark] [папка] [потоки]"
+description = "Пакетный разбор Spring"
 depends = ["build:lab3-optimized"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = --benchmark ]; }; then
-    if [ ! -d build/spring-framework ]; then
-        git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-    fi
-fi
-exec java -cp build/lab3-optimized lab3.MainOptimized "$@"
+usage = '''
+{{vars.project_usage}}
+{{vars.benchmark_usage}}
+arg "[count]" hide=#true
+flag "-w --workers <N>" help="Потоки пакетного разбора. По умолчанию по числу доступных процессоров"
 '''
+run = "./scripts/run-lab.sh java -cp build/lab3-optimized lab3.MainOptimized"
 
 [tasks."test:lab3-optimized"]
 description = "Проверить пакетный вариант лабораторной 3"
@@ -132,50 +115,26 @@ depends = ["build:lab3-optimized"]
 run = "./test.sh 3-optimized"
 
 [tasks."bench:lab3"]
-description = "Три сравнения построения индекса: [папка] [потоки оптимизированного варианта]"
+description = "Три сравнения построения индекса"
 depends = ["build:lab3", "build:lab3-optimized"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -gt 2 ]; then
-    echo 'Использование: bench:lab3 [папка Java-проекта] [число потоков]' >&2
-    exit 1
-fi
-if [ "$#" -eq 0 ]; then
-    if [ ! -d build/spring-framework ]; then
-        git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-    fi
-    set -- build/spring-framework
-fi
-for attempt in 1 2 3; do
-    printf 'original '
-    java -cp build/lab3 lab3.Main --benchmark "$1"
-    printf 'optimized '
-    java -cp build/lab3-optimized lab3.MainOptimized --benchmark "$@"
-done
+usage = '''
+{{vars.project_usage}}
+arg "[count]" hide=#true
+flag "-w --workers <N>" help="Потоки пакетного разбора. По умолчанию по числу доступных процессоров"
 '''
+run = "./scripts/run-lab.sh bench"
 
 [tasks."build:lab4"]
 description = "Скомпилировать только лабораторную 4"
-run = """
-rm -rf build/lab4
-mkdir -p build/lab4
-javac -encoding UTF-8 -Xlint:all -d build/lab4 src/common/InheritanceIndex.java src/lab4/Main.java
-"""
+run = "./scripts/build-lab.sh 4"
 
 [tasks.lab4]
 description = "Общий индекс под ReentrantLock"
 depends = ["build:lab4"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -cp build/lab4 lab4.Main "$@"
-'''
+usage = "{{vars.project_usage}}"
+run = "./scripts/run-lab.sh java -cp build/lab4 lab4.Main"
 
 [tasks."test:lab4"]
 description = "Проверить лабораторную 4"
@@ -184,24 +143,17 @@ run = "./test.sh 4"
 
 [tasks."build:lab5"]
 description = "Скомпилировать только лабораторную 5"
-run = """
-rm -rf build/lab5
-mkdir -p build/lab5
-javac -encoding UTF-8 -Xlint:all -d build/lab5 src/common/InheritanceIndex.java src/lab5/Main.java
-"""
+run = "./scripts/build-lab.sh 5"
 
 [tasks.lab5]
 description = "ExecutorService и список Future"
 depends = ["build:lab5"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -cp build/lab5 lab5.Main "$@"
+usage = '''
+{{vars.project_usage}}
+{{vars.workers_usage}}
 '''
+run = "./scripts/run-lab.sh java -cp build/lab5 lab5.Main"
 
 [tasks."test:lab5"]
 description = "Проверить лабораторную 5"
@@ -210,24 +162,18 @@ run = "./test.sh 5"
 
 [tasks."build:lab6"]
 description = "Скомпилировать только лабораторную 6"
-run = """
-rm -rf build/lab6
-mkdir -p build/lab6
-javac -encoding UTF-8 -Xlint:all -d build/lab6 src/common/InheritanceIndex.java src/lab6/Main.java
-"""
+run = "./scripts/build-lab.sh 6"
 
 [tasks.lab6]
-description = "Map-Reduce через две BlockingQueue: lab6 [папка] [потоки] [ёмкость очередей]"
+description = "Map-Reduce через две BlockingQueue"
 depends = ["build:lab6"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -cp build/lab6 lab6.Main "$@"
+usage = '''
+{{vars.project_usage}}
+{{vars.workers_usage}}
+{{vars.capacity_usage}}
 '''
+run = "./scripts/run-lab.sh java -cp build/lab6 lab6.Main"
 
 [tasks."test:lab6"]
 description = "Проверить лабораторную 6"
@@ -237,21 +183,19 @@ run = "./test.sh 6"
 [tasks."build:frameworks"]
 description = "Собрать лабораторные на Hadoop и Akka"
 tools.maven = "3.9.16"
-run = "mvn --batch-mode --no-transfer-progress package org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
+run = "{{vars.maven_build}} package {{vars.copy_dependencies}} >&2"
+
+[tasks."docker:lab7"]
+description = "Собрать и запустить Hadoop на Spring в Docker Compose"
+raw = true
+run = ["docker compose build lab7 >&2", "docker compose run --rm -T lab7"]
 
 [tasks.lab7]
 description = "Локальный Hadoop MapReduce"
 depends = ["build:frameworks"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    mkdir -p build
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -cp 'target/parallel-labs.jar:target/dependency/*' lab7.Main "$@"
-'''
+usage = "{{vars.project_usage}}"
+run = "./scripts/run-lab.sh java -cp 'target/parallel-labs.jar:target/dependency/*' lab7.Main"
 
 [tasks."test:lab7"]
 description = "Проверить лабораторную 7"
@@ -262,15 +206,12 @@ run = "./test.sh 7"
 description = "Пул акторов Akka и один reducer"
 depends = ["build:frameworks"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    mkdir -p build
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -cp 'target/parallel-labs.jar:target/dependency/*' lab8.Main "$@"
+usage = '''
+{{vars.project_usage}}
+arg "[count]" hide=#true
+flag "-w --workers <N>" help="Число акторов-исполнителей. По умолчанию до четырёх по числу доступных процессоров"
 '''
+run = "./scripts/run-lab.sh java -cp 'target/parallel-labs.jar:target/dependency/*' lab8.Main"
 
 [tasks."test:lab8"]
 description = "Проверить лабораторную 8"
@@ -280,26 +221,19 @@ run = "./test.sh 8"
 [tasks."build:lab9"]
 description = "Собрать Spark отдельно от библиотек Hadoop и Akka"
 tools.maven = "3.9.16"
-run = "mvn -f spark/pom.xml --batch-mode --no-transfer-progress compile org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
+run = "{{vars.maven_build}} -f spark/pom.xml compile {{vars.copy_dependencies}} >&2"
 
 [tasks."build:lab9-flink"]
 description = "Собрать Flink отдельно от библиотек Hadoop и Akka"
 tools.maven = "3.9.16"
-run = "mvn -f flink/pom.xml --batch-mode --no-transfer-progress compile org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
+run = "{{vars.maven_build}} -f flink/pom.xml compile {{vars.copy_dependencies}} >&2"
 
 [tasks.lab9]
 description = "Локальный Spark для индекса наследования"
 depends = ["build:lab9"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    mkdir -p build
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -Xmx1536m -cp 'spark/target/classes:spark/target/dependency/*' lab9.Main "$@"
-'''
+usage = "{{vars.project_usage}}"
+run = "./scripts/run-lab.sh java -Xmx1536m -cp 'spark/target/classes:spark/target/dependency/*' lab9.Main"
 
 [tasks."test:lab9"]
 description = "Проверить №9 на Spark"
@@ -310,15 +244,8 @@ run = "./test.sh 9"
 description = "Локальный Flink для индекса наследования"
 depends = ["build:lab9-flink"]
 raw = true
-run = '''
-#!/bin/sh
-set -eu
-if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
-    mkdir -p build
-    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
-fi
-exec java -Xmx1536m -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -cp 'flink/target/classes:flink/target/dependency/*' lab9flink.Main "$@"
-'''
+usage = "{{vars.project_usage}}"
+run = "./scripts/run-lab.sh java -Xmx1536m -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -cp 'flink/target/classes:flink/target/dependency/*' lab9flink.Main"
 
 [tasks."test:lab9-flink"]
 description = "Проверить №9 на Flink"

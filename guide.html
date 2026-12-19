@@ -117,10 +117,11 @@ main ← CompletableFuture ← IndexReducer ← FileResult</pre>
 <p>Hadoop MapReduce задаёт фиксированную форму задания. В длинной цепочке заданий часто приходится записывать результаты между запусками. Spark планирует граф преобразований, объединяет совместимые операции в стадии, позволяет кешировать повторно используемый RDD и восстанавливать потерянные части по зависимостям. Shuffle и сброс на диск возможны и здесь. Для разового разбора маленького проекта стоимость запуска может перекрыть выигрыш.</p>
 <details><summary>Что меняется в варианте на Flink?</summary><p>В <a href="src/lab9flink/Main.java">lab9flink/Main.java</a> источник конечный. В режиме BATCH оператор keyBy распределяет записи по родителю, reduce выдаёт итог группы. Для бесконечного потока единственного «последнего» ответа не будет. Тогда нужны обновления или окна. Для последовательных версий исходника придётся также убирать устаревшие связи.</p></details>
 <h2>Репетиция защиты</h2>
-<pre>mise run lab7 examples/project
-mise run lab8 examples/project 2
-mise run lab9 examples/project
+<pre>mise run lab7 --example
+mise run lab8 --example --workers 2
+mise run lab9 --example
 mise run test:spring</pre>
+<p><code>--example</code> выбирает шесть файлов в <code>examples/project</code>. Без него программа разбирает Spring Framework. В №8 <code>--workers 2</code> создаёт двух акторов, которым router раздаёт файлы. Master и reducer считаются отдельно. Два актора могут работать на разных потоках JVM, но за каждым не закреплён свой поток. Для Hadoop на Spring в Docker есть команда <code>mise run docker:lab7</code>.</p>
 <p>Перед запуском открой <a href="examples/project/Document.java">Document.java</a>. Он объявляет ещё и вложенный Attachment. Оба наследуют Base с разными параметрами типа. В выводе ожидай <code>Base → Attachment, Document</code>. FeaturedDocument наследует Document напрямую и к Base в индексе не попадёт. Парсер берёт короткие имена, поэтому два одноимённых класса из разных пакетов могут слиться.</p>
 <details><summary>Где именно shuffle в коде №7?</summary><p>Между context.write в mapper и вызовом reduce. Эту часть выполняет Hadoop. При одном reducer все ключи попадают к нему, но группировка всё равно нужна.</p></details>
 <details><summary>Почему у №8 нет ReentrantLock?</summary><p>Доступ к общему индексу ограничен одним актором. Если передать ссылку на изменяемый индекс исполнителям и разрешить запись, это доказательство перестанет работать.</p></details>

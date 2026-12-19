@@ -53,8 +53,44 @@ EOF
 fi
 run_lab examples/project > "$test_dir/actual.txt"
 diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
-mise run "lab$variant" examples/project > "$test_dir/actual.txt"
-diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
+check_mise() {
+    timeout 60s mise run --skip-deps "lab$variant" "$@" > "$test_dir/actual.txt"
+    diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
+}
+
+reject_mise() {
+    if timeout 60s mise run --skip-deps "lab$variant" "$@" > "$test_dir/actual.txt" 2> "$test_dir/error.txt"; then
+        echo "Неожиданный успех: lab$variant $*" >&2
+        exit 1
+    else
+        test "$?" -ne 124
+    fi
+    test ! -s "$test_dir/actual.txt"
+    test -s "$test_dir/error.txt"
+}
+
+check_mise --example
+case "$variant" in
+    3-optimized|5|6|8)
+        check_mise examples/project 2
+        check_mise --example --workers 2
+        reject_mise --example --workers 0
+        reject_mise examples/project 1 --workers 2
+        ;;
+esac
+if [ "$lab" = 6 ]; then
+    check_mise --example --capacity 1
+    check_mise examples/project -w 2 -c 1
+    reject_mise --example --capacity invalid
+fi
+if [ "$lab" = 8 ]; then
+    reject_mise --example examples/project
+    reject_mise --example --capacity 1
+fi
+if [ "$variant" = 3-optimized ]; then
+    mise run --skip-deps lab3-optimized --benchmark --example --workers 2 > "$test_dir/cli-benchmark.txt"
+    grep -q '^files=6 workers=2 ' "$test_dir/cli-benchmark.txt"
+fi
 javac -encoding UTF-8 -d "$test_dir/classes" examples/project/*.java
 
 if [ "$lab" = 3 ]; then
@@ -147,6 +183,7 @@ if [ "$lab" != 2 ]; then
         cp "$test_dir/many files/Child001.java" "$test_dir/many files/копия #1/Child001.java"
         printf 'class Parent {}\n' > "$test_dir/many files/Parent.java"
     fi
+    if [ "$lab" = 8 ]; then check_mise "$test_dir/many files" --workers 2; fi
     run_lab "$test_dir/many files" > "$test_dir/actual.txt"
     diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
     if [ "$lab" = 5 ] || [ "$lab" = 6 ] || [ "$lab" = 8 ] || [ "$variant" = 3-optimized ]; then

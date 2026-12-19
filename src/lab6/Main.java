@@ -19,10 +19,10 @@ public class Main {
     public static void main(String[] args) throws Exception {
         if (args.length > 3) {
             throw new IllegalArgumentException(
-                "Использование: lab6.Main [папка Java-проекта] [число потоков] [ёмкость очередей]");
+                "Использование: lab6.Main [папка Java-проекта] [число потоков | --capacity] [ёмкость очередей]");
         }
         Path root = Path.of(args.length == 0 ? "build/spring-framework" : args[0]);
-        int workerCount = args.length < 2
+        int workerCount = args.length < 2 || (args.length == 3 && args[1].equals("--capacity"))
             ? Math.min(4, Runtime.getRuntime().availableProcessors())
             : Integer.parseInt(args[1]);
         if (workerCount < 1) {
