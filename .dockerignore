@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!mise.toml
+!pom.xml
+!src/
+!src/**
