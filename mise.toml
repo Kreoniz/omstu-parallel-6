@@ -11,10 +11,11 @@ depends = [
   "build:lab5",
   "build:lab6",
   "build:frameworks",
+  "build:lab9",
 ]
 
 [tasks.test]
-description = "Проверить лабораторные 2–8"
+description = "Проверить лабораторные 2–9"
 depends = ["build"]
 run = [
   "./test.sh 2",
@@ -25,18 +26,19 @@ run = [
   "./test.sh 6",
   "./test.sh 7",
   "./test.sh 8",
+  "./test.sh 9",
 ]
 
 [tasks.spring]
-description = "Запустить выбранную лабораторную на Spring: spring [2–8] [потоки] [ёмкость очередей № 6]"
+description = "Запустить выбранную лабораторную на Spring: spring [2–9] [потоки] [ёмкость очередей № 6]"
 raw = true
 run = '''
 #!/bin/sh
 set -eu
 lab=${1:-2}
 case "$lab" in
-    2|3|4|5|6|7|8) ;;
-    *) echo 'Номер лабораторной должен быть от 2 до 8' >&2; exit 1 ;;
+    2|3|4|5|6|7|8|9) ;;
+    *) echo 'Номер лабораторной должен быть от 2 до 9' >&2; exit 1 ;;
 esac
 if [ "$#" -gt 0 ]; then shift; fi
 mkdir -p build
@@ -274,3 +276,67 @@ exec java -cp 'target/parallel-labs.jar:target/dependency/*' lab8.Main "$@"
 description = "Проверить лабораторную 8"
 depends = ["build:frameworks"]
 run = "./test.sh 8"
+
+[tasks."build:lab9"]
+description = "Собрать Spark отдельно от библиотек Hadoop и Akka"
+tools.maven = "3.9.16"
+run = "mvn -f spark/pom.xml --batch-mode --no-transfer-progress compile org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
+
+[tasks."build:lab9-flink"]
+description = "Собрать Flink отдельно от библиотек Hadoop и Akka"
+tools.maven = "3.9.16"
+run = "mvn -f flink/pom.xml --batch-mode --no-transfer-progress compile org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=runtime >&2"
+
+[tasks.lab9]
+description = "Локальный Spark для индекса наследования"
+depends = ["build:lab9"]
+raw = true
+run = '''
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
+    mkdir -p build
+    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
+fi
+exec java -Xmx1536m -cp 'spark/target/classes:spark/target/dependency/*' lab9.Main "$@"
+'''
+
+[tasks."test:lab9"]
+description = "Проверить №9 на Spark"
+depends = ["build:lab9"]
+run = "./test.sh 9"
+
+[tasks.lab9-flink]
+description = "Локальный Flink для индекса наследования"
+depends = ["build:lab9-flink"]
+raw = true
+run = '''
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ] && [ ! -d build/spring-framework ]; then
+    mkdir -p build
+    git clone --depth 1 --branch v7.0.9 https://github.com/spring-projects/spring-framework.git build/spring-framework
+fi
+exec java -Xmx1536m -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -cp 'flink/target/classes:flink/target/dependency/*' lab9flink.Main "$@"
+'''
+
+[tasks."test:lab9-flink"]
+description = "Проверить №9 на Flink"
+depends = ["build:lab9-flink"]
+run = "./test.sh 9-flink"
+
+[tasks."test:spring"]
+description = "Побайтно сравнить №7–9 с №2 на одной копии Spring"
+depends = ["build:lab2", "build:frameworks", "build:lab9"]
+run = '''
+#!/bin/sh
+set -eu
+results=$(mktemp -d build/spring-test.XXXXXX)
+trap 'rm -rf "$results"' EXIT
+mise run --skip-deps lab2 > "$results/expected"
+for lab in 7 8 9; do
+    mise run --skip-deps "lab$lab" build/spring-framework > "$results/actual"
+    cmp "$results/expected" "$results/actual"
+    printf '№%s совпадает с №2, строк: %s\n' "$lab" "$(wc -l < "$results/actual")"
+done
+'''

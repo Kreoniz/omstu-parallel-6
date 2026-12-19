@@ -20,6 +20,7 @@ import java.util.TreeSet;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;
+import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
 
 public final class InheritanceIndex {
@@ -43,8 +44,9 @@ public final class InheritanceIndex {
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
 
         try (var manager = compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8)) {
+            manager.setLocation(StandardLocation.CLASS_PATH, List.of());
             var sources = manager.getJavaFileObjects(file.toFile());
-            var task = (JavacTask) compiler.getTask(null, manager, diagnostics, List.of(), null, sources);
+            var task = (JavacTask) compiler.getTask(null, manager, diagnostics, List.of("-proc:none"), null, sources);
 
             for (var unit : task.parse()) {
                 addInheritance(index, unit);

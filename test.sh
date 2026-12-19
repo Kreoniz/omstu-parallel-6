@@ -7,14 +7,16 @@ case "$variant" in
     2|3|4|5|6) classes=build/lab$lab; main_class=lab$lab.Main ;;
     3-optimized) lab=3; classes=build/lab3-optimized; main_class=lab3.MainOptimized ;;
     7|8) classes='target/parallel-labs.jar:target/dependency/*'; main_class=lab$lab.Main ;;
-    *) echo 'Номер лабораторной должен быть от 2 до 8' >&2; exit 1 ;;
+    9) classes='spark/target/classes:spark/target/dependency/*'; main_class=lab9.Main ;;
+    9-flink) lab=9; classes='flink/target/classes:flink/target/dependency/*'; main_class=lab9flink.Main ;;
+    *) echo 'Номер лабораторной должен быть от 2 до 9' >&2; exit 1 ;;
 esac
 mkdir -p build
 test_dir=$(mktemp -d "build/lab$lab-test.XXXXXX")
 trap 'rm -rf "$test_dir"' EXIT HUP INT TERM
 
 run_lab() {
-    timeout 60s java -cp "$classes" "$main_class" "$@"
+    timeout 60s java -Xmx1536m -cp "$classes" "$main_class" "$@"
 }
 
 if [ "$lab" = 3 ]; then
@@ -139,6 +141,11 @@ if [ "$lab" != 2 ]; then
             done
             printf '\n' >> "$test_dir/expected.txt"
         done
+    fi
+    if [ "$lab" -ge 7 ]; then
+        mkdir "$test_dir/many files/копия #1"
+        cp "$test_dir/many files/Child001.java" "$test_dir/many files/копия #1/Child001.java"
+        printf 'class Parent {}\n' > "$test_dir/many files/Parent.java"
     fi
     run_lab "$test_dir/many files" > "$test_dir/actual.txt"
     diff -u "$test_dir/expected.txt" "$test_dir/actual.txt"
