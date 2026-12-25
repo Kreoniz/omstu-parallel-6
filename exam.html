@@ -662,6 +662,223 @@
         overflow-wrap: normal;
       }
     }
+    #scheme-tools {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 8px;
+      margin: 18px 0 12px;
+    }
+    #scheme-tools select {
+      font-weight: 600;
+      min-width: 0;
+    }
+    #scheme-tools button {
+      min-width: 44px;
+      font-size: 19px;
+      line-height: 1;
+    }
+    .architecture {
+      --violet: light-dark(#7249ad, #c9adff);
+      margin: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--paper);
+      break-inside: avoid;
+    }
+    .architecture figcaption {
+      font-size: 17px;
+      font-weight: 650;
+      line-height: 1.4;
+      padding: 15px 16px 0;
+    }
+    .arch-legend {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 16px 0;
+    }
+    .arch-graph {
+      background-image: radial-gradient(
+        color-mix(in srgb, var(--line) 54%, transparent) 1px,
+        transparent 1px
+      );
+      background-size: 15px 15px;
+      margin: 10px 0 0;
+      padding: 12px 14px;
+    }
+    .arch-row {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      gap: 12px;
+    }
+    .arch-row:hover,
+    .arch-row[aria-pressed="true"] {
+      color: inherit;
+      background: none;
+    }
+    .arch-node {
+      --accent: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 48%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+      border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+      line-height: 1.35;
+    }
+    .arch-node:only-child {
+      max-width: min(100%, 360px);
+    }
+    .arch-row:hover .arch-node {
+      border-color: var(--accent);
+    }
+    .arch-row[aria-pressed="true"] .arch-node {
+      box-shadow: inset 0 0 0 1px var(--accent);
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+    }
+    .arch-node[data-kind="control"],
+    .arch-node[data-kind="clock"],
+    .arch-node[data-kind="branch"] {
+      --accent: var(--violet);
+    }
+    .arch-node[data-kind="db"],
+    .arch-node[data-kind="queue"],
+    .arch-node[data-kind="data"] {
+      --accent: var(--green);
+    }
+    .arch-node[data-kind="offline"] {
+      --accent: var(--red);
+    }
+    .arch-node svg {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      color: var(--accent);
+    }
+    .arch-node b {
+      font-weight: 650;
+      font-size: 15px;
+      display: block;
+    }
+    .arch-node .sub {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+    }
+    .arch-edge {
+      display: block;
+      width: 100%;
+      height: 28px;
+      color: var(--muted);
+      overflow: visible;
+    }
+    .arch-info {
+      background: color-mix(in srgb, var(--blue) 5%, var(--paper));
+      border-top: 1px solid var(--line);
+      padding: 10px 16px 14px;
+    }
+    .arch-info .topline {
+      gap: 4px;
+    }
+    .arch-info .topline button {
+      padding: 5px 9px;
+      min-height: 34px;
+    }
+    .arch-info span {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .architecture .arch-note {
+      font-size: 15px;
+      line-height: 1.55;
+      margin: 9px 0 0;
+    }
+    .arch-print {
+      display: none;
+    }
+    #gallery .architecture {
+      margin: 0;
+    }
+    #gallery .topline {
+      margin: 12px 0;
+    }
+    @media (max-width: 760px) {
+      #modes #schemes {
+        grid-column: 1/-1;
+      }
+      .arch-node {
+        padding: 8px 6px;
+        gap: 6px;
+      }
+      .arch-node svg {
+        height: 19px;
+        width: 19px;
+      }
+      .arch-node b {
+        font-size: 14px;
+      }
+      .arch-node .sub {
+        font-size: 12px;
+      }
+      .arch-graph {
+        padding: 10px 8px;
+      }
+      .arch-row {
+        gap: 8px;
+      }
+      .arch-node:only-child {
+        max-width: 88%;
+      }
+    }
+    @media (max-width: 470px) {
+      .arch-node:not(:only-child) {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 3px;
+      }
+      .arch-node:only-child {
+        padding-left: 12px;
+      }
+      .arch-info {
+        padding: 9px;
+      }
+      .arch-info .topline button {
+        min-height: 42px;
+      }
+      .architecture figcaption {
+        padding: 12px 10px 0;
+        font-size: 16px;
+      }
+    }
+    @media print {
+      #scheme-tools,
+      #gallery .topline,
+      .arch-info {
+        display: none;
+      }
+      .arch-print {
+        display: block;
+        margin: 10px 0;
+        font-size: 12px;
+      }
+      .architecture {
+        print-color-adjust: exact;
+      }
+    }
   </style>
   <header>
     <div class="topline">
@@ -682,7 +899,8 @@
     <nav id="modes" aria-label="Режим подготовки">
       <button id="tickets">Билеты</button><button id="all">Все 60</button
       ><button id="topics">По темам</button> <button id="review">Повторение</button
-      ><button id="cheat">TS → Java</button><button id="oral">Устный экзамен</button>
+      ><button id="cheat">TS → Java</button><button id="oral">Устный экзамен</button
+      ><button id="schemes">Схемы</button>
     </nav>
   </header>
   <section id="study">
@@ -718,6 +936,18 @@
     </p>
     <div id="retry" hidden>
       <button id="again">Ещё один круг</button> <button id="explore">Открыть все вопросы</button>
+    </div>
+  </section>
+  <section id="gallery" aria-label="Схемы архитектур" hidden>
+    <div id="scheme-tools">
+      <button id="scheme-prev" aria-label="Предыдущая схема">←</button>
+      <select id="scheme-picker" aria-label="Архитектура"></select>
+      <button id="scheme-next" aria-label="Следующая схема">→</button>
+    </div>
+    <div id="scheme-view"></div>
+    <div class="topline">
+      <button id="scheme-link" aria-live="polite">Скопировать ссылку</button
+      ><button id="scheme-card"></button>
     </div>
   </section>
   <section id="sheet" hidden>
@@ -1567,6 +1797,582 @@ synchronized double percent() {
       return pre;
     }
 
+    // Each row is a point to explain. The incoming link describes the relation to the previous row.
+    const architectures = {
+      4.1: {
+        name: "Частичный отказ",
+        title: "Почему запрос повторился, а заказ остался один?",
+        rows: [
+          [
+            "",
+            [["client", "Браузер", "POST /orders · ключ K"]],
+            "Клиент создаёт ключ K для одной покупки. При повторе запроса он использует тот же ключ.",
+          ],
+          [
+            "flow",
+            [["server", "API заказов", "Создать заказ №42"]],
+            "Сервер создаёт заказ и сохраняет соответствие K → №42 в одной транзакции. Уникальность ключа защищает и от двух одновременных запросов.",
+          ],
+          [
+            "flow",
+            [["db", "База данных", "K → заказ №42"]],
+            "Заказ уже существует. В этот момент ответ сервера теряется в сети. По одному тайм-ауту клиент не узнает, успела ли пройти запись.",
+          ],
+          [
+            "lost",
+            [["client", "Браузер", "Тайм-аут · повтор с K"]],
+            "Крестик обозначает потерю ответа API после записи. Клиент отправляет новый HTTP-запрос с прежним ключом.",
+          ],
+          [
+            "flow",
+            [["server", "API заказов", "Возвращает №42 из базы"]],
+            "Сервер узнаёт ключ, проверяет параметры и возвращает прежний результат. Повтор с другим ключом мог бы создать второй заказ.",
+          ],
+        ],
+      },
+      4.2: {
+        name: "Клиент и сервер",
+        title: "Как запрос из fetch доходит до Java-метода?",
+        rows: [
+          [
+            "",
+            [["client", "Клиент", "fetch('/items/42')"]],
+            "Браузер отправляет запрос и возвращает Promise. Пока сеть занята, другие обработчики страницы могут выполняться.",
+          ],
+          [
+            "flow",
+            [["network", "HTTP-запрос", "GET /items/42"]],
+            "В примере HTTP передаётся по TCP. Сокет — точка подключения, а HTTP задаёт формат запроса, заголовки и статусы.",
+          ],
+          [
+            "flow",
+            [["server", "Spring Boot", "@GetMapping · id = 42"]],
+            "Spring выбирает метод по пути и HTTP-методу. Контроллер получает идентификатор и обращается к сервису товаров.",
+          ],
+          [
+            "flow",
+            [["data", "HTTP-ответ", "200 · JSON товара"]],
+            "Spring преобразует результат в JSON. Если товара нет, приложение может вернуть 404.",
+          ],
+          [
+            "flow",
+            [["client", "Тот же клиент", "Проверить response.ok"]],
+            "При 404 fetch обычно возвращает Response. Сначала проверяем статус, затем читаем тело. Для RMI мы бы описали вызов через удалённый Java-интерфейс.",
+          ],
+        ],
+      },
+      4.3: {
+        name: "Akka",
+        title: "№8 · Akka · Кто собирает наследников Base?",
+        rows: [
+          [
+            "",
+            [["control", "Master", "Два пути + адрес сборщика"]],
+            "В коде №8 master создаёт IndexReducer и router. В каждый FileTask он кладёт путь и ссылку на одного и того же сборщика.",
+          ],
+          [
+            "flow",
+            [["branch", "Router", "По файлу на задание"]],
+            "Router выбирает одного исполнителя на каждое задание. На схеме два актора-исполнителя. За каждым из них не закреплён отдельный поток JVM.",
+          ],
+          [
+            "flow",
+            [
+              ["cpu", "Worker 1", "A.java · Base → A"],
+              ["cpu", "Worker 2", "B.java · Base → B"],
+            ],
+            "Оба исполнителя могут работать параллельно. Каждый вызывает общий парсер и отправляет локальный индекс прямо сборщику через tell.",
+          ],
+          [
+            "flow",
+            [["queue", "Mailbox · IndexReducer", "FileResult B, FileResult A"]],
+            "Ответ B мог прийти раньше A. У сборщика одна очередь. Akka вызывает обработчик следующего сообщения после окончания предыдущего.",
+          ],
+          [
+            "flow",
+            [["data", "IndexReducer", "Base → {A, B}"]],
+            "Только сборщик изменяет общий индекс. Он уменьшает remaining за каждый файл и при нуле завершает CompletableFuture. Отдельной группировки Hadoop здесь нет.",
+          ],
+        ],
+      },
+      4.4: {
+        name: "MapReduce",
+        title: "Word Count · Почему все «a» попадают вместе?",
+        rows: [
+          [
+            "",
+            [
+              ["file", "Фрагмент 1", "«a a»"],
+              ["file", "Фрагмент 2", "«a b»"],
+            ],
+            "Два фрагмента можно обрабатывать независимо. Мы хотим получить число вхождений каждого слова во всём тексте.",
+          ],
+          [
+            "flow",
+            [
+              ["cpu", "Map 1", "(a, 1) · (a, 1)"],
+              ["cpu", "Map 2", "(a, 1) · (b, 1)"],
+            ],
+            "Каждое слово порождает пару. Одинаковый ключ может появиться в нескольких map-задачах.",
+          ],
+          [
+            "converge",
+            [
+              ["queue", "Группа a", "[1, 1, 1]"],
+              ["queue", "Группа b", "[1]"],
+            ],
+            "Shuffle перераспределяет записи по ключу. Обе задачи выдали a, поэтому к левой группе ведут два пути. Только вторая задача выдала b.",
+          ],
+          [
+            "flow",
+            [
+              ["data", "Reduce для a", "1 + 1 + 1 = 3"],
+              ["data", "Reduce для b", "1 = 1"],
+            ],
+            "На каждый ключ приходится отдельный вызов reduce. Оба вызова может выполнить одна reduce-задача, как в №7. Там мы объединяем имена вместо сложения.",
+          ],
+        ],
+      },
+      4.5: {
+        name: "Hadoop",
+        title: "№7 · Hadoop · Кто запускает задачи и откуда берутся данные?",
+        legend:
+          "Пунктир — запуск задач, сплошные стрелки — данные. В №7 вместо YARN и HDFS работают LocalJobRunner и локальная файловая система.",
+        rows: [
+          [
+            "",
+            [
+              ["control", "YARN", "Ресурсы кластера"],
+              ["db", "HDFS", "Блоки исходных файлов"],
+            ],
+            "Слева ResourceManager выделяет ресурсы, ApplicationMaster координирует задачи, а NodeManager запускает их на узлах. Справа NameNode хранит метаданные, сами блоки лежат на DataNode.",
+          ],
+          [
+            "inputs",
+            [
+              ["cpu", "Map 1", "A.java → (Base, A)"],
+              ["cpu", "Map 2", "B.java → (Base, B)"],
+            ],
+            "В кластере каждая задача получает ресурсы и читает свою часть входа. В №7 метод runJob записывает список путей. NLineInputFormat делит список на участки, а mapper сам читает локальные исходники.",
+          ],
+          [
+            "flow",
+            [["queue", "Shuffle + Sort", "Base → [A, B]"]],
+            "Hadoop направляет пары с одинаковым ключом в один раздел, сортирует и группирует их перед reduce. Здесь показан только ключ Base.",
+          ],
+          [
+            "flow",
+            [["data", "Один Reducer", "Base → {A, B}"]],
+            "Код удаляет повторы через TreeSet. В №7 результат записывается в SequenceFile, который читает main. На ноутбуке нет ни HDFS, ни YARN.",
+          ],
+        ],
+      },
+      4.6: {
+        name: "Spark",
+        title: "№9 · Spark · Как план превращается в готовый индекс?",
+        legend:
+          "Пунктир — выделение ресурсов, сплошные стрелки — задачи и данные. В №9 обе задачи выполняются в одной JVM.",
+        rows: [
+          [
+            "",
+            [
+              ["control", "Менеджер кластера", "Выделяет ресурсы"],
+              ["branch", "Driver", "Строит план RDD"],
+            ],
+            "Driver описывает преобразования и запускает вычисление действием collectAsMap. В кластере менеджер выделяет ресурсы для исполнителей. Дальше задачи рассылает сам Driver.",
+          ],
+          [
+            "inputs",
+            [
+              ["cpu", "Executor 1", "A.java → Base, A"],
+              ["cpu", "Executor 2", "B.java → Base, B"],
+            ],
+            "Первая стадия выполняет flatMapToPair над разделами. Для каждого файла получаем ключ Base и отдельный ключ объявленного класса. На кластере задачи выполняют процессы Executor, в №9 — потоки одной JVM.",
+          ],
+          [
+            "converge",
+            [
+              ["branch", "reduceByKey · 1", "Base → {A, B} и A → ∅"],
+              ["branch", "reduceByKey · 2", "B → ∅"],
+            ],
+            "При shuffle значения для Base из обеих задач попадают в один раздел. В нашем примере он же обрабатывает A. Второй раздел получает B. Пустое множество сохраняет классы без наследников.",
+          ],
+          [
+            "flow",
+            [["data", "Driver", "collectAsMap → весь индекс"]],
+            "Итог из обоих разделов возвращается драйверу. Весь индекс должен поместиться в его память. По сравнению с №7 здесь можно распределить объединение по нескольким задачам.",
+          ],
+        ],
+      },
+      4.7: {
+        name: "Flink",
+        title: "Flink · Как считать события каждого пользователя?",
+        rows: [
+          [
+            "",
+            [["network", "События кликов", "Аня · Борис · Аня"]],
+            "Пусть браузеры присылают события с именем пользователя. Подписка может быть бесконечной. Мы будем обновлять счётчик после каждого события.",
+          ],
+          [
+            "flow",
+            [["branch", "keyBy", "Ключ — пользователь"]],
+            "Flink маршрутизирует один ключ к одному экземпляру оператора. Разные ключи могут попасть как на разные экземпляры, так и на один.",
+          ],
+          [
+            "flow",
+            [
+              ["cpu", "Оператор 1", "Аня · 0 → 1 → 2"],
+              ["cpu", "Оператор 2", "Борис · 0 → 1"],
+            ],
+            "В этом примере разные пользователи распределены между исполнителями. У каждого есть локальное состояние по ключам. Для конечного файла из варианта №9 можно дождаться итогов.",
+          ],
+          [
+            "snapshot",
+            [["db", "Checkpoint", "Состояние + позиции чтения"]],
+            "Пунктир показывает сохранение контрольной точки. Это отдельная копия состояния для восстановления. Результаты поступают потребителю независимо от неё. После сбоя источник должен уметь перечитать события.",
+          ],
+        ],
+      },
+      4.8: {
+        name: "Airflow",
+        title: "Airflow · Какие задачи отчёта можно запустить одновременно?",
+        rows: [
+          [
+            "",
+            [["clock", "Scheduler", "Запуск DAG в 08:00"]],
+            "Планировщик учитывает расписание и зависимости. Состояния задач хранятся в базе метаданных. Executor организует исполнение готовых задач.",
+          ],
+          [
+            "plan",
+            [["file", "Выгрузка", "Сохранить данные за день"]],
+            "Первая задача сохраняет результат во внешнем хранилище. Следующим задачам достаточно пути к файлу.",
+          ],
+          [
+            "flow",
+            [
+              ["cpu", "Проверка типов", "Сверить схему"],
+              ["cpu", "Проверка данных", "Найти дубли"],
+            ],
+            "Между проверками нет зависимости. При наличии свободных ресурсов они могут выполняться параллельно. Стрелки DAG обозначают зависимости, данные читаются из хранилища.",
+          ],
+          [
+            "flow",
+            [["data", "Публикация отчёта", "Обе проверки успешны"]],
+            "По умолчанию публикация ждёт успеха всех прямых предшественников. При повторном запуске задача должна безопасно перезаписать отчёт за ту же дату.",
+          ],
+        ],
+      },
+      4.9: {
+        name: "Temporal",
+        title: "Temporal · Как заказ переживает перезапуск исполнителя?",
+        rows: [
+          [
+            "",
+            [["client", "Клиент", "Запустить Workflow заказа"]],
+            "Клиент запускает процесс и может отключиться. Сервис Temporal сохраняет события выполнения, чтобы процесс можно было продолжить.",
+          ],
+          [
+            "flow",
+            [["db", "Temporal Service", "История + Task Queue"]],
+            "Сервис хранит историю и ставит задания в очередь. Исполнители сами запрашивают работу. На схеме показан путь задания.",
+          ],
+          [
+            "flow",
+            [["control", "Worker · Workflow", "Решение — запросить оплату"]],
+            "Worker исполняет логику Workflow. Он возвращает сервису команду запланировать Activity. При перезапуске решения восстанавливаются по истории.",
+          ],
+          [
+            "flow",
+            [["queue", "Temporal Service", "Задача Activity в очереди"]],
+            "Это тот же сервис Temporal. Он сохраняет событие и помещает задание для Activity в очередь. Workflow и Activity могут выполняться в одном процессе Worker.",
+          ],
+          [
+            "flow",
+            [["cpu", "Worker · Activity", "Вызов платёжного API"]],
+            "Worker отправляет результат сервису. Уже записанный успех при воспроизведении берётся из истории. Если подтверждение потерялось, возможен повтор Activity, поэтому повторное списание нужно исключить по ключу платежа.",
+          ],
+        ],
+      },
+      "4.10": {
+        name: "Docker и VM",
+        title: "Docker и VM · Какое ядро выполняет системный вызов?",
+        rows: [
+          [
+            "",
+            [
+              ["package", "Контейнер", "Приложение + библиотеки"],
+              ["package", "Виртуальная машина", "Приложение + библиотеки"],
+            ],
+            "Слева приложение запускается из образа Docker и получает собственный слой записи. Справа то же приложение установлено внутри гостевой ОС.",
+          ],
+          [
+            "flow",
+            [
+              ["server", "Изоляция", "namespaces, cgroups"],
+              ["server", "Гостевое ядро", "Своя ОС внутри VM"],
+            ],
+            "В примере Linux-контейнер обращается к ядру Linux-хоста. Изоляцию обеспечивают namespaces, ресурсы ограничивают cgroups. Справа приложение обращается к ядру гостевой ОС.",
+          ],
+          [
+            "flow",
+            [
+              ["cpu", "Ядро Linux", "Общее для контейнеров"],
+              ["cpu", "Гипервизор", "Виртуальное оборудование"],
+            ],
+            "На стороне VM гипервизор предоставляет гостю виртуальное оборудование. На стороне контейнера отдельного гостевого ядра нет. В Docker Desktop Linux-хост сам может работать внутри виртуальной машины.",
+          ],
+          [
+            "flow",
+            [["data", "Физическая машина", "CPU · память · диск"]],
+            "Обе схемы используют физические ресурсы. При удалении контейнера его слой записи исчезнет. Для постоянных данных подключают том или каталог хоста.",
+          ],
+        ],
+      },
+      4.11: {
+        name: "Docker Swarm",
+        title: "Кто восстановит вторую реплику после отказа узла?",
+        rows: [
+          [
+            "",
+            [["control", "Менеджеры Swarm", "Сервис web · 2 реплики"]],
+            "Менеджеры согласуют желаемое состояние через Raft. Для новых решений им нужен кворум. Worker получает задачу на запуск экземпляра сервиса.",
+          ],
+          [
+            "plan",
+            [
+              ["server", "Worker A", "web · реплика 1"],
+              ["server", "Worker B", "web · реплика 2"],
+            ],
+            "В начале две задачи распределены по разным узлам. В этом примере есть и свободный узел C.",
+          ],
+          [
+            "flow",
+            [
+              ["server", "Worker A", "Продолжает работу"],
+              ["offline", "Worker B", "Узел недоступен"],
+            ],
+            "Менеджеры замечают потерю B. Один экземпляр остаётся доступен. Для замены нужны кворум и подходящий узел со свободными ресурсами.",
+          ],
+          [
+            "change",
+            [
+              ["server", "Worker A", "web · реплика 1"],
+              ["data", "Worker C", "Новая задача web"],
+            ],
+            "Менеджеры создают новую задачу на C. Это замена экземпляра, а не перенос его памяти или локального тома. Состояние приложения нужно хранить отдельно.",
+          ],
+        ],
+      },
+      4.12: {
+        name: "Kubernetes",
+        title: "Kubernetes · Кто создаёт Pod и как до него доходит запрос?",
+        rows: [
+          [
+            "",
+            [
+              ["control", "Управление", "Deployment · 2 реплики"],
+              ["client", "Запрос", "Клиент внутри кластера"],
+            ],
+            "Две независимые цепочки сходятся у работающих Pod. Слева создаются экземпляры приложения. Справа клиент отправляет обычный запрос по имени Service.",
+          ],
+          [
+            "flow",
+            [
+              ["server", "API server", "Состояние в etcd"],
+              ["network", "Service", "Стабильный адрес API"],
+            ],
+            "API server принимает описание приложения. Контроллеры Deployment и ReplicaSet создают недостающие объекты Pod через API. Справа Service даёт стабильную точку доступа к подходящим Pod.",
+          ],
+          [
+            "flow",
+            [
+              ["control", "Scheduler", "Выбрать узел для Pod"],
+              ["branch", "Сетевая маршрутизация", "Выбрать готовый Pod"],
+            ],
+            "Планировщик назначает узел и сохраняет назначение через API. Kubelet на узле запускает контейнеры. Правила сети для Service направляют запрос на один из готовых адресов.",
+          ],
+          [
+            "targets",
+            [
+              ["cpu", "Pod B · узел 2", "Готов к работе"],
+              ["cpu", "Pod A · узел 1", "Принимает запрос"],
+            ],
+            "Пунктир показывает назначение обоих Pod, сплошная стрелка — один запрос к A. При потере Pod контроллер создаёт замену. Адрес Service остаётся прежним.",
+          ],
+        ],
+      },
+    };
+    const symbols = {
+      client: "M2 4H22V18H2Z M2 8H22 M8 21H16 M12 18V21",
+      server: "M3 3H21V10H3Z M3 14H21V21H3Z M6 6.5H8 M6 17.5H8",
+      control: "M9 2H15V8H9Z M12 8V12 M5 16V12H19V16 M2 16H8V22H2Z M16 16H22V22H16Z",
+      cpu: "M5 5H19V19H5Z M9 9H15V15H9Z M9 2V5 M15 2V5 M9 19V22 M15 19V22 M2 9H5 M2 15H5 M19 9H22 M19 15H22",
+      branch: "M12 2V8 Q12 12 8 12H5V21 M12 8Q12 12 16 12H19V21 M2 18L5 21L8 18 M16 18L19 21L22 18",
+      network: "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3 M3 12H21 M12 3Q4 12 12 21Q20 12 12 3",
+      package: "M12 2L22 7V17L12 22L2 17V7Z M2 7L12 12L22 7 M12 12V22 M7 4.5L17 9.5",
+      file: "M5 2H14L19 7V22H5Z M14 2V7H19 M9 12H15 M9 16H15",
+      queue: "M2 6H22 M2 18H22 M3 10H6V14H3Z M10 10H13V14H10Z M17 10H20V14H17Z",
+      clock: "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3 M12 7V12L16 14",
+      data: "M4 3H20V21H4Z M8 12L11 15L17 9",
+      db: "M3 6C3 1 21 1 21 6S3 11 3 6V18C3 23 21 23 21 18V6 M3 12C3 17 21 17 21 12",
+      offline: "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3 M8 8L16 16 M8 16L16 8",
+    };
+    function svgPart(tag, attrs) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      return node;
+    }
+    function iconFor(kind) {
+      const icon = svgPart("svg", { viewBox: "0 0 24 24", "aria-hidden": true });
+      icon.append(
+        svgPart("path", {
+          d: symbols[kind],
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 1.7,
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round",
+        }),
+      );
+      return icon;
+    }
+
+    // All endpoints use percentages so branches follow the centres of one or two nodes.
+    function connection(type, from, to) {
+      const svg = svgPart("svg", { class: "arch-edge", "aria-hidden": true });
+      function line(x1, y1, x2, y2, style = type) {
+        const plan = style === "plan" || style === "snapshot";
+        const stroke = plan ? "var(--violet)" : style === "lost" ? "var(--red)" : "currentColor";
+        svg.append(
+          svgPart("line", {
+            x1: x1 + "%",
+            y1,
+            x2: x2 + "%",
+            y2,
+            stroke,
+            "stroke-width": 1.7,
+            "stroke-dasharray": plan ? "4 3" : "none",
+          }),
+        );
+      }
+      function arrow(x, start = 0, style = type) {
+        line(x, start, x, 24, style);
+        const head = svgPart("svg", { x: x + "%", y: 19, width: 1, height: 1, overflow: "visible" });
+        head.append(
+          svgPart("path", {
+            d: "M-5 0L0 8L5 0Z",
+            fill: ["plan", "snapshot"].includes(style) ? "var(--violet)" : "currentColor",
+          }),
+        );
+        svg.append(head);
+      }
+      if (type === "lost") {
+        line(50, 0, 50, 6);
+        line(50, 22, 50, 28);
+        const cross = svgPart("svg", { x: "50%", y: 14, width: 1, height: 1, overflow: "visible" });
+        cross.append(
+          svgPart("path", { d: "M-5 -5L5 5M-5 5L5 -5", stroke: "var(--red)", "stroke-width": 2.5 }),
+        );
+        svg.append(cross);
+      } else if (type === "inputs" || type === "targets") {
+        // Management and data have separate entry points, even when both go to one node.
+        line(25, 0, 25, 9, "plan");
+        line(21, 9, 71, 9, "plan");
+        arrow(21, 9, "plan");
+        arrow(71, 9, "plan");
+        if (type === "inputs") {
+          line(75, 0, 75, 14);
+          line(29, 14, 79, 14);
+          arrow(29, 14);
+          arrow(79, 14);
+        } else arrow(75);
+      } else if (type === "converge") {
+        arrow(21);
+        arrow(79);
+        line(71, 0, 71, 12);
+        line(71, 12, 29, 12);
+        arrow(29, 12);
+      } else if (from === to) {
+        if (to === 1) arrow(50);
+        else {
+          arrow(25);
+          arrow(75, 0, type === "change" ? "plan" : type);
+        }
+      } else {
+        line(25, 12, 75, 12);
+        if (to === 2) {
+          line(50, 0, 50, 12);
+          arrow(25, 12);
+          arrow(75, 12);
+        } else {
+          line(25, 0, 25, 12);
+          line(75, 0, 75, 12);
+          arrow(50, 12);
+        }
+      }
+      return svg;
+    }
+
+    function diagram(number) {
+      const { title, rows, legend } = architectures[number];
+      const figure = make("figure", "");
+      figure.className = "architecture";
+      figure.dataset.diagram = number;
+      figure.append(make("figcaption", title));
+      if (legend) {
+        const caption = make("div", legend);
+        caption.className = "arch-legend";
+        figure.append(caption);
+      }
+      const graph = make("div", "");
+      graph.className = "arch-graph";
+      const info = make("div", "");
+      info.className = "arch-info";
+      const controls = make("div", "");
+      controls.className = "topline";
+      const count = make("span", "");
+      const note = make("div", "");
+      note.setAttribute("aria-live", "polite");
+      note.className = "arch-note";
+      const printNotes = make("ol", "");
+      printNotes.className = "arch-print";
+      let current = 0;
+      const back = action("← Назад", () => activate(current - 1));
+      const next = action("", () => activate((current + 1) % rows.length));
+      controls.append(back, count, next);
+      info.append(controls, note);
+      const buttons = rows.map(([link, nodes, explanation], i) => {
+        if (i) graph.append(connection(link, rows[i - 1][1].length, nodes.length));
+        const button = action("", () => activate(i));
+        button.className = "arch-row";
+        for (const [kind, name, detail] of nodes) {
+          const box = make("span", "");
+          box.className = "arch-node";
+          box.dataset.kind = kind;
+          const text = make("span", "");
+          const sub = make("span", detail);
+          sub.className = "sub";
+          text.append(make("b", name), sub);
+          box.append(iconFor(kind), text);
+          button.append(box);
+        }
+        graph.append(button);
+        printNotes.append(make("li", explanation));
+        return button;
+      });
+      function activate(i) {
+        current = i;
+        buttons.forEach((button, j) => button.setAttribute("aria-pressed", i === j));
+        count.textContent = "Шаг " + (i + 1) + " из " + rows.length;
+        note.textContent = rows[i][2];
+        back.disabled = i === 0;
+        next.textContent = i === rows.length - 1 ? "Сначала ↺" : "Дальше →";
+      }
+      figure.append(graph, info, printNotes);
+      activate(0);
+      return figure;
+    }
+
     const groups = data.map((group, b) => {
       const option = make("option", blocks[b]);
       option.value = b;
@@ -1579,6 +2385,7 @@ synchronized double percent() {
         const heading = prose("summary", q);
         heading.prepend(make("small", number + " "));
         card.append(heading);
+        if (architectures[number]) card.append(diagram(number));
         a.split("\n").forEach((paragraph, j) => {
           if (b === 2) {
             const label = make("strong", ["Риск", "Мой выбор", "Альтернатива"][j]);
@@ -1608,7 +2415,12 @@ synchronized double percent() {
           card.append(link);
         }
         get("cards").append(card);
-        const search = normalize([...card.children].map((node) => node.textContent).join(" "));
+        const search = normalize(
+          [...card.children]
+            .filter((node) => !node.matches("figure"))
+            .map((node) => node.textContent)
+            .join(" "),
+        );
         return { card, number, search, q, b, i };
       });
       return { title, cards };
@@ -2671,7 +3483,10 @@ synchronized double percent() {
       get("intro").hidden = false;
       get("question").hidden = true;
       get("results").hidden = true;
-      get("study").hidden = name === "cheat" || name === "oral";
+      get("gallery").hidden = name !== "schemes";
+      if (name !== "schemes" && location.hash.startsWith("#schemes"))
+        history.replaceState(null, "", location.href.split("#")[0]);
+      get("study").hidden = ["cheat", "oral", "schemes"].includes(name);
       get("cards").hidden = get("study").hidden;
       get("cards").classList.remove("exam-mode");
       get("filters").hidden = !listing;
@@ -2686,6 +3501,10 @@ synchronized double percent() {
         btn.setAttribute("aria-pressed", btn.id === (ticketMode ? "tickets" : name));
       get("block").value = get("topic").value = "-1";
       get("level").value = get("query").value = "";
+      if (name === "schemes") {
+        viewDiagram(picker.value);
+        return;
+      }
       if (name === "cheat") {
         renderSheet();
         return;
@@ -2984,6 +3803,49 @@ synchronized double percent() {
       results.append(buttons);
       results.scrollIntoView();
     }
-    select("example");
+    const diagramNumbers = Object.keys(architectures);
+    const picker = get("scheme-picker");
+    for (const n of diagramNumbers) picker.add(new Option(n + " · " + architectures[n].name, n));
+    function viewDiagram(number) {
+      picker.value = number;
+      const link = "#schemes/" + number;
+      get("scheme-link").textContent = "Скопировать ссылку";
+      get("scheme-view").replaceChildren(diagram(number));
+      get("scheme-prev").disabled = number === diagramNumbers[0];
+      get("scheme-next").disabled = number === diagramNumbers.at(-1);
+      get("scheme-card").textContent = "Разобрать вопрос " + number + " →";
+      history.replaceState(null, "", link);
+    }
+    get("scheme-prev").onclick = () => viewDiagram(diagramNumbers[picker.selectedIndex - 1]);
+    get("scheme-next").onclick = () => viewDiagram(diagramNumbers[picker.selectedIndex + 1]);
+    get("scheme-link").onclick = async () => {
+      const url = location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (location.href === url) get("scheme-link").textContent = "Ссылка скопирована";
+      } catch {
+        window.prompt("Скопируй адрес схемы", url);
+      }
+    };
+    picker.onchange = () => viewDiagram(picker.value);
+    get("scheme-card").onclick = () => {
+      const n = picker.value;
+      select("all");
+      get("query").value = n;
+      show();
+      const card = byNumber.get(n).card;
+      card.open = true;
+      card.scrollIntoView();
+    };
+    function openDiagramLink() {
+      const number = location.hash.split("/")[1];
+      if (!location.hash.startsWith("#schemes")) return false;
+      if (diagramNumbers.includes(number)) picker.value = number;
+      select("schemes");
+      get("gallery").scrollIntoView();
+      return true;
+    }
+    window.addEventListener("hashchange", openDiagramLink);
+    if (!openDiagramLink()) select("example");
   </script>
 </html>
