@@ -347,33 +347,450 @@
         print-color-adjust: exact;
       }
     }
+    :root {
+      --amber: light-dark(#8d5505, #f7c373);
+      --red: light-dark(#af3544, #ff9e9d);
+    }
+    body {
+      margin-top: 20px;
+    }
+    h1 {
+      font-size: clamp(25px, 5vw, 36px);
+      margin: 18px 0;
+    }
+    .topline,
+    #legend,
+    .gradebar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+    .topline {
+      justify-content: space-between;
+    }
+    #progress,
+    .gradebar,
+    .topline button,
+    #modes button,
+    #study nav button,
+    #filters > * {
+      font-size: 14px;
+    }
+    button {
+      padding: 7px 11px;
+    }
+    #progress {
+      color: var(--muted);
+    }
+    #known-count {
+      color: var(--ink);
+    }
+    #meter {
+      height: 7px;
+      background: var(--line);
+      display: flex;
+      overflow: hidden;
+      border-radius: 6px;
+      margin: 9px 0;
+    }
+    [data-grade="known"] {
+      --tone: var(--green);
+    }
+    [data-grade="unsure"] {
+      --tone: var(--amber);
+    }
+    [data-grade="unknown"] {
+      --tone: var(--red);
+    }
+    #meter span {
+      background-color: var(--tone);
+    }
+    #legend span::before,
+    .gradebar button::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--tone);
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    #modes {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      margin: 20px 0 16px;
+      gap: 6px;
+    }
+    #modes button {
+      border-color: transparent;
+      padding: 7px 9px;
+      font-weight: 600;
+    }
+    #modes button[aria-pressed="true"],
+    button.primary {
+      background: var(--blue);
+      color: var(--paper);
+      border-color: transparent;
+    }
+    button.primary:hover {
+      filter: brightness(0.93);
+    }
+    #actions,
+    #filters {
+      gap: 6px;
+    }
+    #filters select {
+      min-width: 0;
+      max-width: 100%;
+      text-overflow: ellipsis;
+    }
+    #filters input {
+      flex: 1 1 200px;
+    }
+    #status {
+      font-weight: 600;
+    }
+    .gradebar {
+      margin: 18px 0 3px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      gap: 6px;
+    }
+    .gradebar button {
+      padding: 6px 9px;
+    }
+    .gradebar button[aria-pressed="true"] {
+      color: var(--tone);
+      border-color: currentColor;
+      background: color-mix(in srgb, var(--tone) 9%, transparent);
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--tone);
+      margin-inline-start: 10px;
+      display: inline-block;
+    }
+    .gradebar .practice {
+      margin-left: auto;
+      color: var(--blue);
+    }
+    #sheet article {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    #sheet h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .pair pre {
+      margin: 0;
+      min-width: 0;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      padding: 12px;
+    }
+    .pair pre:first-child {
+      background: color-mix(in srgb, var(--amber) 7%, transparent);
+    }
+    .pair pre strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--blue);
+    }
+    .pair pre:first-child strong {
+      color: var(--amber);
+    }
+    .pair button {
+      align-self: center;
+      justify-self: center;
+    }
+    #prompt {
+      line-height: 1.45;
+      margin: 15px 0;
+    }
+    #prompt:focus,
+    #extra:focus {
+      outline: none;
+    }
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      background: var(--wash);
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      resize: vertical;
+    }
+    #record[aria-pressed="true"] {
+      color: var(--red);
+    }
+    #choices,
+    #rubric {
+      display: grid;
+      gap: 8px;
+    }
+    #choices button,
+    #rubric label {
+      text-align: left;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+    #rubric label {
+      background: var(--wash);
+      cursor: pointer;
+      border-radius: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    #rubric input {
+      flex: none;
+      min-width: 0;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+    }
+    #feedback {
+      font-weight: 600;
+      color: var(--tone);
+    }
+    #outline {
+      white-space: pre-wrap;
+      color: var(--muted);
+    }
+    #results article {
+      border-bottom: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    #results ul {
+      padding-left: 22px;
+    }
+    #points {
+      color: var(--green);
+    }
+    audio {
+      max-width: 100%;
+    }
+    #cards.exam-mode summary,
+    #cards.exam-mode .gradebar {
+      display: none;
+    }
+    #cards.exam-mode h2 {
+      display: none;
+    }
+    @media (max-width: 640px) {
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #modes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+      }
+      #modes button {
+        padding: 6px 1px;
+        font-size: 13px;
+      }
+      #legend {
+        gap: 4px 10px;
+        font-size: 13px;
+      }
+      .gradebar .practice {
+        margin: 4px 0;
+      }
+      #filters select {
+        flex: auto;
+      }
+    }
+    @media print {
+      #progress,
+      .gradebar,
+      .badge,
+      #exam button,
+      #retry,
+      .topline button,
+      .pair button,
+      #sheet article .topline button {
+        display: none;
+      }
+      #sheet article {
+        break-inside: avoid;
+      }
+    }
+    #outline:not(:empty) {
+      border-left: 3px solid var(--blue);
+      padding: 10px 12px;
+      background: var(--wash);
+      color: var(--ink);
+    }
+    #outline span,
+    #rubric small {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+    mark {
+      color: var(--green);
+      background: color-mix(in srgb, var(--green) 12%, transparent);
+      border-radius: 3px;
+    }
+    #feedback strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    #feedback {
+      margin-top: 14px;
+    }
+    @media (max-width: 500px) {
+      #filters input,
+      #find-pair {
+        flex-basis: 100%;
+      }
+      #modes #review {
+        overflow-wrap: normal;
+      }
+    }
   </style>
   <header>
-    <a href="guide.html">← Разбор №7–9</a>
-    <h1>Четыре вопроса на дифзачёте</h1>
-    <p>
-      По списку от 30 ноября 2026 года. Один вопрос из каждого блока, максимум 10 баллов за ответ. Сначала
-      объясни вслух, затем раскрой вопрос и проверь себя. В кейсе назови риск, сравни два решения, объясни,
-      почему они работают, и обоснуй выбор с учётом ограничений.
+    <div class="topline">
+      <a href="guide.html">← Разбор №7–9</a
+      ><button id="dictionary" aria-haspopup="dialog" aria-controls="glossary">Словарь</button>
+    </div>
+    <h1>Подготовка к дифзачёту</h1>
+    <div id="progress" aria-label="Прогресс по всем вопросам">
+      <div class="topline"><strong id="known-count"></strong><span id="unrated"></span></div>
+      <div id="meter" aria-hidden="true">
+        <span data-grade="known"></span><span data-grade="unsure"></span><span data-grade="unknown"></span>
+      </div>
+      <div id="legend"></div>
+    </div>
+    <p class="hint" id="storage-error" hidden>
+      Браузер заблокировал сохранение. Отметки доступны до перезагрузки страницы.
     </p>
-    <p class="hint">Наведи курсор на подчёркнутый термин или нажми на него, чтобы увидеть определение.</p>
-    <nav>
-      <button id="draw">Новый билет</button><button id="example">Пример преподавателя</button
-      ><button id="all">Все 60</button><button id="expand">Раскрыть ответы</button>
-      <button id="dictionary" aria-haspopup="dialog" aria-controls="glossary">Словарь</button>
+    <nav id="modes" aria-label="Режим подготовки">
+      <button id="tickets">Билеты</button><button id="all">Все 60</button
+      ><button id="topics">По темам</button> <button id="review">Повторение</button
+      ><button id="cheat">TS → Java</button><button id="oral">Устный экзамен</button>
     </nav>
-    <nav id="filters">
+  </header>
+  <section id="study">
+    <p id="ticket-info">
+      По списку от 30 ноября 2026 года. Четыре вопроса по 10 баллов. Ответь вслух, затем открой карточку и
+      оцени себя.
+    </p>
+    <nav id="filters" hidden>
       <select aria-label="Блок" id="block">
-        <option value="-1">Все блоки</option></select
-      ><input
+        <option value="-1">Все блоки</option>
+      </select>
+      <select aria-label="Тема" id="topic">
+        <option value="-1">Все темы</option>
+      </select>
+      <select aria-label="Самооценка" id="level">
+        <option value="">Все отметки</option>
+        <option value="new">Без отметки</option>
+      </select>
+      <input
         id="query"
         type="search"
         placeholder="Номер, вопрос или ответ"
         aria-label="Поиск по номеру, вопросу и ответу"
       />
     </nav>
+    <nav id="actions">
+      <button id="draw">Новый билет</button><button id="example">Пример преподавателя</button>
+      <button id="expand">Раскрыть ответы</button>
+    </nav>
     <div id="status" role="status"></div>
-  </header>
+    <p class="hint" id="study-help">
+      Подчёркнутые термины можно открыть наведением или нажатием. Отметки сохраняются в этом браузере.
+    </p>
+    <div id="retry" hidden>
+      <button id="again">Ещё один круг</button> <button id="explore">Открыть все вопросы</button>
+    </div>
+  </section>
+  <section id="sheet" hidden>
+    <h2>Шпаргалка TS → Java</h2>
+    <p>
+      Посмотри на TypeScript и попробуй написать эквивалент на Java по памяти. Это фрагменты кода, импорты и
+      окружающие классы опущены.
+    </p>
+    <nav>
+      <input
+        id="find-pair"
+        type="search"
+        placeholder="Например, filter или очередь"
+        aria-label="Поиск по шпаргалке"
+      /><button id="mask">Скрыть Java</button>
+    </nav>
+    <div id="pairs"></div>
+  </section>
+  <section id="exam" hidden>
+    <div id="intro">
+      <h2>Устный экзамен</h2>
+      <p>
+        Четыре вопроса, по одному из каждого блока. Дай ответ вслух, затем ответь на уточнение и сверь свой
+        рассказ с тремя пунктами. В кейсе объясни риск, сравни решения и обоснуй выбор.
+      </p>
+      <p class="hint">
+        За три пункта самопроверки можно получить 3 + 3 + 2 балла. Ещё 2 балла за уточнение проверяются
+        автоматически. Это тренировочная шкала. Речь не распознаётся и никуда не отправляется.
+      </p>
+      <button class="primary" id="start">Начать случайный билет</button>
+      <button id="sample-exam">Билет преподавателя</button>
+    </div>
+    <div id="question" hidden>
+      <div class="topline"><strong id="step"></strong><button id="exit">Прервать</button></div>
+      <h2 tabindex="-1" id="prompt"></h2>
+      <div id="speak">
+        <p>
+          Сформулируй ответ вслух. Можно набросать тезисы для поиска ключевых слов или записать себя для
+          прослушивания.
+        </p>
+        <textarea
+          id="notes"
+          rows="3"
+          placeholder="Мои тезисы (необязательно)"
+          aria-label="Мои тезисы"
+        ></textarea>
+        <nav>
+          <button id="record">Записать голос</button><button class="primary" id="answered">Я ответил</button>
+        </nav>
+        <p id="audio-hint" class="hint" role="status">
+          Запись доступна только до перехода к следующему вопросу.
+        </p>
+      </div>
+      <div id="follow" hidden>
+        <h3 id="extra" tabindex="-1"></h3>
+        <div id="choices"></div>
+      </div>
+      <section id="check" hidden>
+        <p id="feedback" role="status"></p>
+        <audio controls hidden id="playback"></audio>
+        <p id="outline"></p>
+        <h3>Что прозвучало в твоём ответе?</h3>
+        <div id="rubric"></div>
+        <p class="hint">
+          Ниже — разбор. Отмечай только то, что вспомнил сам. Сверь пояснения с тем, что сказал вслух.
+        </p>
+        <div class="topline">
+          <strong id="points" aria-live="polite"></strong><button id="forward" class="primary"></button>
+        </div>
+      </section>
+    </div>
+    <div id="results" hidden></div>
+  </section>
   <main id="cards"></main>
   <div id="tip" role="tooltip" hidden></div>
   <dialog id="glossary" aria-labelledby="dictionary-title">
@@ -1137,7 +1554,7 @@ synchronized double percent() {
       const pre = make("pre", "");
       const code = make("code", "");
       const tokens =
-        /(\/\/[^\n]*)|\b(boolean|int|double|void|private|new|if|return|throw|synchronized|volatile)\b|\b([A-Z]\w*)\b|\b(true|false|null|\d+(?:\.\d+)?)\b/g;
+        /(\/\/[^\n]*)|\b(const|let|function|boolean|int|double|void|private|new|if|return|throw|synchronized|volatile)\b|\b([A-Z]\w*)\b|\b(true|false|null|\d+(?:\.\d+)?)\b/g;
       let start = 0;
       for (const match of source.matchAll(tokens)) {
         const token = make("span", match[0]);
@@ -1192,14 +1609,992 @@ synchronized double percent() {
         }
         get("cards").append(card);
         const search = normalize([...card.children].map((node) => node.textContent).join(" "));
-        return { card, number, search };
+        return { card, number, search, q, b, i };
       });
       return { title, cards };
     });
 
-    let mode;
-    let ticket;
-    let visible = [];
+    const criteria = {
+      1.1: {
+        points: [
+          "Различил значение примитива и ссылку на объект",
+          "Показал упаковку и распаковку на Integer",
+          "Объяснил риск null и сравнение обёрток",
+        ],
+        extra: "Что копируется при передаче объекта в метод?",
+        correct: "Значение ссылки",
+        wrong: "Объект целиком",
+        cues: ["int,примитив,ссылк,значени", "boxing,unboxing,упаков,распаков,обёртк", "null,==,equals"],
+      },
+      1.2: {
+        points: [
+          "Объяснил, когда выбирать if и switch",
+          "Сравнил обычный for и обход элементов",
+          "Указал, где проверяют условие while и do-while",
+        ],
+        extra: "Что произойдёт при ложном начальном условии do-while?",
+        correct: "Тело выполнится один раз",
+        wrong: "Тело пропустят",
+        cues: ["if,switch", "for,обход", "while"],
+      },
+      1.3: {
+        points: [
+          "Различил класс, абстрактный класс и интерфейс",
+          "Пояснил наследование и выбор реализации при вызове",
+          "Привёл пример защиты состояния объекта",
+        ],
+        extra: "Сколько классов можно напрямую расширить через extends у одного класса?",
+        correct: "Один",
+        wrong: "Любое число",
+        cues: [
+          "класс,интерфейс,interface,abstract",
+          "полиморф,наслед,extends,implements",
+          "инкапсуля,private,защит",
+        ],
+      },
+      1.4: {
+        points: [
+          "Сравнил порядок, повторы и доступ по ключу",
+          "Привёл реализации и стоимость поиска",
+          "Объяснил порядок выдачи в двух видах очередей",
+        ],
+        extra: "Что произойдёт при повторном add равного элемента в HashSet?",
+        correct: "Размер не изменится",
+        wrong: "Появится второй экземпляр",
+        cues: [
+          "поряд,повтор,ключ",
+          "HashMap,TreeMap,HashSet,ArrayList,log n,O(1)",
+          "FIFO,приоритет,Queue,Deque",
+        ],
+      },
+      1.5: {
+        points: [
+          "Различил Iterable и состояние конкретного обхода",
+          "Описал hasNext и next",
+          "Назвал безопасный способ удаления при обходе",
+        ],
+        extra: "Возможен ли ConcurrentModificationException в одном потоке?",
+        correct: "Да, при изменении коллекции во время обхода",
+        wrong: "Нет, нужны два потока",
+        cues: ["Iterable,итератор", "hasNext,next", "remove,удален,удалит"],
+      },
+      1.6: {
+        points: [
+          "Различил байты и символы, указал роль кодировки",
+          "Объяснил, зачем нужен буфер",
+          "Назвал операции Files и способ закрытия ресурсов",
+        ],
+        extra: "Как читать текст размером больше свободной памяти, если строки короткие?",
+        correct: "Построчно через BufferedReader",
+        wrong: "Целиком через readAllBytes",
+        cues: ["байт,символ,кодиров,utf", "буфер,buffer", "Files,close,try"],
+      },
+      1.7: {
+        points: [
+          "Назвал признак функционального интерфейса",
+          "Показал лямбду и эквивалентную ссылку на метод",
+          "Объяснил ограничение на захват локальной переменной",
+        ],
+        extra: "Можно ли менять содержимое захваченного изменяемого списка?",
+        correct: "Да, если не переназначать локальную переменную",
+        wrong: "Нет, захват замораживает список",
+        cues: ["абстракт,abstract", "лямбд,->,::", "final,захват,переназнач"],
+      },
+      1.8: {
+        points: [
+          "Назвал источник и промежуточные операции",
+          "Объяснил ленивость и терминальную операцию",
+          "Показал свёртку и объяснил роль начального значения",
+        ],
+        extra: "Можно ли повторно вызвать count на уже использованном Stream?",
+        correct: "Нет, нужен новый поток данных",
+        wrong: "Да, источник тот же",
+        cues: ["stream,map,filter", "ленив,терминальн,count,collect,toList", "reduce,свёртк,сумм,нейтральн"],
+      },
+      1.9: {
+        points: [
+          "Различил проверяемые и непроверяемые исключения",
+          "Объяснил catch, throws и finally",
+          "Описал закрытие ресурсов при исключении",
+        ],
+        extra: "В каком порядке закроются ресурсы try-with-resources?",
+        correct: "В обратном порядке объявления",
+        wrong: "В порядке объявления",
+        cues: ["проверяем,RuntimeException,Error", "catch,throws,finally", "ресурс,close,try-with"],
+      },
+      "1.10": {
+        points: [
+          "Различил сравнение значений и ссылок",
+          "Сформулировал контракт equals и hashCode",
+          "Пояснил поиск ключа и риск изменения хеша",
+        ],
+        extra: "Одинаковый hashCode гарантирует равенство?",
+        correct: "Нет, возможна коллизия",
+        wrong: "Да, он однозначно задаёт объект",
+        cues: ["==,ссылк", "equals,hashCode", "ключ,коллиз,HashMap"],
+      },
+      2.1: {
+        points: [
+          "Различил память процессов и потоков",
+          "Объяснил чередование и одновременное выполнение",
+          "Привёл пример конкурентной работы",
+        ],
+        extra: "Возможна ли конкурентность на одном ядре?",
+        correct: "Да, задачи могут чередоваться",
+        wrong: "Нет, требуется параллельное исполнение",
+        cues: ["стек,куч,памят,пространств", "черед,одновремен,параллел", "ядр,запрос,цикл,event loop"],
+      },
+      2.2: {
+        points: [
+          "Назвал требование корректности",
+          "Пояснил, что значит прогресс",
+          "Назвал измеримую характеристику производительности",
+        ],
+        extra: "Все запросы завершаются верно, но слишком медленно. Что проверять первым?",
+        correct: "Performance",
+        wrong: "Safety",
+        cues: [
+          "коррект,безопас,safety",
+          "прогресс,заверш,liveness",
+          "время,секунд,задерж,пропуск,performance",
+        ],
+      },
+      2.3: {
+        points: [
+          "Определил, кому доступен общий объект",
+          "Различил изменяемое и неизменяемое состояние",
+          "Объяснил отсутствие состояния у обработчика",
+        ],
+        extra: "Может ли метод без полей вызвать гонку?",
+        correct: "Да, если меняет общий аргумент",
+        wrong: "Нет, все аргументы изолированы",
+        cues: ["доступ,общ,разделяем", "изменя,мутабель,immutable", "stateless,без состояни,не хранит"],
+      },
+      2.4: {
+        points: [
+          "Показал потерянное обновление",
+          "Привёл пример проверки с последующим действием",
+          "Предложил атомарную замену или общую блокировку",
+        ],
+        extra: "Достаточно ли двух отдельно защищённых операций для проверки и вставки?",
+        correct: "Нет, между ними возможна запись",
+        wrong: "Да, каждая защищена",
+        cues: [
+          "потер,++,инкремент,оба",
+          "проверк,проверя,check,contains",
+          "атомар,atomic,замок,блокиров,putIfAbsent",
+        ],
+      },
+      2.5: {
+        points: [
+          "Назвал мониторы метода экземпляра, статического метода и блока",
+          "Пояснил условие взаимного исключения",
+          "Описал освобождение монитора и видимость",
+        ],
+        extra: "Блокируют ли друг друга synchronized-методы экземпляра на двух разных объектах сами по себе?",
+        correct: "Нет, мониторы разные",
+        wrong: "Да, если совпадает класс",
+        cues: ["this,class,монитор", "исключен,один,одного,одним", "освобожд,видим,выход"],
+      },
+      2.6: {
+        points: [
+          "Сравнил автоматическое и явное освобождение",
+          "Назвал tryLock и прерываемое ожидание",
+          "Объяснил компромисс замка чтения и записи",
+        ],
+        extra: "Где освобождать успешно взятый ReentrantLock?",
+        correct: "В finally после захвата",
+        wrong: "JVM сама снимет его при выходе из метода",
+        cues: ["finally,unlock", "tryLock,interrupt", "чтен,читател,запис,писател,read"],
+      },
+      2.7: {
+        points: [
+          "Сформулировал условие для пары полей",
+          "Объяснил разновременное чтение",
+          "Защитил чтение и запись пары одним механизмом",
+        ],
+        extra: "Гарантируют ли два AtomicLong общий снимок?",
+        correct: "Нет, между чтениями состояние может измениться",
+        wrong: "Да, оба чтения атомарны",
+        cues: [
+          "услови,инвариант,done,выдан,выполнен",
+          "разн,несогласован,снимок",
+          "замок,монитор,AtomicReference,CAS",
+        ],
+      },
+      2.8: {
+        points: [
+          "Назвал ожидаемое и новое значения CAS",
+          "Объяснил повтор вычисления при конфликте",
+          "Разобрал ABA или затраты при конкуренции",
+        ],
+        extra: "Можно ли отправлять письмо в функции updateAndGet, рассчитывая на один вызов?",
+        correct: "Нет, функция может выполниться повторно",
+        wrong: "Да, обновление атомарно",
+        cues: ["ожидаем,сравн,замен,expected", "повтор,заново,конфликт", "ABA,верси,конкурен"],
+      },
+      2.9: {
+        points: [
+          "Пояснил видимость и допустимую перестановку действий",
+          "Привёл две связи happens-before",
+          "Объяснил транзитивность",
+        ],
+        extra: "Даёт ли долгая пауза сама по себе happens-before между потоками?",
+        correct: "Нет, нужна гарантия порядка",
+        wrong: "Да, если прошло достаточно времени",
+        cues: ["видим,перестанов,переупорядоч", "монитор,volatile,synchronized,join,start", "транзитив"],
+      },
+      "2.10": {
+        points: [
+          "Описал, что записано до сигнала",
+          "Указал, когда другой поток может читать",
+          "Привёл второй способ обеспечить видимость",
+        ],
+        extra: "После какого события можно полагаться на записи до countDown?",
+        correct: "После успешного await этого счётчика",
+        wrong: "После любого выхода из await по тайм-ауту",
+        cues: ["запис,сигнал,countDown", "await,ожидан,видим", "очеред,join,start,get(),Future,Queue"],
+      },
+      2.11: {
+        points: [
+          "Объяснил публикацию предыдущих записей",
+          "Разложил инкремент на отдельные шаги",
+          "Назвал подходящий флаг и способ защитить счётчик",
+        ],
+        extra: "Становятся ли ячейки массива volatile из-за модификатора ссылки?",
+        correct: "Нет, он относится к полю со ссылкой",
+        wrong: "Да, ко всем элементам",
+        cues: [
+          "видим,ready,публику,публикац,предыдущ",
+          "++,инкремент,прибав,увелич",
+          "флаг,atomic,замок,блокиров",
+        ],
+      },
+      2.12: {
+        points: [
+          "Показал, как this становится доступна до конца конструктора",
+          "Перенёс регистрацию после создания объекта",
+          "Разобрал защитное копирование",
+        ],
+        extra: "Когда безопаснее регистрировать объект как слушателя?",
+        correct: "После завершения конструктора через безопасную публикацию",
+        wrong: "В начале конструктора",
+        cues: ["this,утеч,конструктор", "фабрик,фабрич,регистрац", "копи,массив"],
+      },
+      2.13: {
+        points: [
+          "Различил локальную ссылку и доступ к объекту",
+          "Объяснил очистку ThreadLocal в пуле",
+          "Описал область действия ScopedValue",
+        ],
+        extra: "К чему привязано значение ThreadLocal?",
+        correct: "К потоку",
+        wrong: "К каждому запросу автоматически",
+        cues: ["локальн,доступ,принадлеж", "ThreadLocal,remove", "ScopedValue,привязк"],
+      },
+      2.14: {
+        points: [
+          "Определил неизменяемость состояния",
+          "Объяснил границу гарантии final",
+          "Учёл вложенные объекты и утечку this",
+        ],
+        extra: "Достаточно ли record с полем ArrayList для неизменяемости?",
+        correct: "Нет, список можно изменить",
+        wrong: "Да, все поля final",
+        cues: ["неизмен,immutable", "ссылк,final", "копи,элемент,this"],
+      },
+      2.15: {
+        points: [
+          "Объяснил видимость к моменту передачи",
+          "Назвал два способа безопасной публикации",
+          "Отделил последующие изменения от публикации",
+        ],
+        extra: "Защищает ли передача через очередь все будущие записи в объект?",
+        correct: "Нет, их согласуют отдельно",
+        wrong: "Да, очередь навсегда защищает объект",
+        cues: ["видим,передач,публикац", "volatile,static,очеред,AtomicReference,монитор", "измен,запис"],
+      },
+      2.16: {
+        points: [
+          "Различил start и прямой вызов run",
+          "Сравнил Runnable и Callable",
+          "Описал основные состояния потока",
+        ],
+        extra: "Можно ли повторно запустить завершённый Thread?",
+        correct: "Нет, создают новый поток",
+        wrong: "Да, вызвав start ещё раз",
+        cues: ["start,run", "Runnable,Callable", "NEW,RUNNABLE,BLOCKED,WAITING,TERMINATED"],
+      },
+      2.17: {
+        points: [
+          "Разграничил Executor и ExecutorService",
+          "Связал выбор пула с характером нагрузки",
+          "Учёл размер очереди и отказ при перегрузке",
+        ],
+        extra: "Ограничивает ли newFixedThreadPool число ожидающих задач малым пределом?",
+        correct: "Нет, очередь практически не ограничена",
+        wrong: "Да, размером пула",
+        cues: ["Executor,submit", "ядр,виртуальн,нагруз,пул", "очеред,отказ,перегруз"],
+      },
+      2.18: {
+        points: [
+          "Объяснил submit и ожидание результата",
+          "Назвал варианты ошибки и отмены",
+          "Различил тайм-аут ожидания и отмену",
+        ],
+        extra: "Означает ли isDone успешное выполнение?",
+        correct: "Нет, задача могла быть отменена",
+        wrong: "Да, get всегда вернёт значение",
+        cues: ["submit,get", "Exception,ошиб,отмен", "тайм,timeout,cancel"],
+      },
+      2.19: {
+        points: [
+          "Различил thenApply и thenCompose",
+          "Показал объединение независимых задач",
+          "Объяснил allOf и обработку ошибок",
+        ],
+        extra: "Что возвращает allOf?",
+        correct: "CompletableFuture<Void>",
+        wrong: "Список результатов всех операций",
+        cues: ["thenApply,thenCompose", "thenCombine,ветв", "allOf,exceptionally,ошиб"],
+      },
+      "2.20": {
+        points: [
+          "Отличил завершение потока от сигнала",
+          "Объяснил одноразовый счётчик и finally",
+          "Описал shutdown и проверку awaitTermination",
+        ],
+        extra: "Можно ли использовать тот же CountDownLatch для второго раунда?",
+        correct: "Нет, нужен новый счётчик",
+        wrong: "Да, вызвав reset",
+        cues: ["join,сигнал", "latch,countDown,finally", "shutdown,awaitTermination"],
+      },
+      2.21: {
+        points: [
+          "Показал проверку флага в цикле",
+          "Учёл блокирующее ожидание и отмену задачи",
+          "Объяснил риск обрыва посреди изменения",
+        ],
+        extra: "Гарантирует ли shutdownNow немедленную остановку активных задач?",
+        correct: "Нет, нужна реакция на прерывание",
+        wrong: "Да, сразу завершает каждый поток",
+        cues: ["флаг,volatile,цикл", "interrupt,прерыв,cancel,отмен", "обрыв,принудительн,инвариант"],
+      },
+      2.22: {
+        points: [
+          "Различил отправку и проверку прерывания",
+          "Указал, какой вызов очищает флаг",
+          "Объяснил обработку InterruptedException",
+        ],
+        extra: "Как узнать статус потока без сброса?",
+        correct: "thread.isInterrupted()",
+        wrong: "Thread.interrupted()",
+        cues: ["interrupt,прерыв", "interrupted,сбрасыв,сброс", "исключен,восстанов,InterruptedException"],
+      },
+      2.23: {
+        points: [
+          "Назвал условие безопасного обхода обёртки",
+          "Описал атомарные операции ConcurrentHashMap",
+          "Сравнил стоимость копирования и свойства обхода",
+        ],
+        extra: "Что видит итератор CopyOnWriteArrayList после добавления элемента?",
+        correct: "Снимок на момент создания итератора",
+        wrong: "Обязательно увидит добавление",
+        cues: [
+          "обёртк,монитор,synchronized",
+          "ConcurrentHashMap,putIfAbsent,ключ",
+          "копи,снимок,CopyOnWrite",
+        ],
+      },
+      2.24: {
+        points: [
+          "Описал роли производителя и потребителя",
+          "Сравнил put и take с offer и poll",
+          "Пояснил ограничение нагрузки и возможную блокировку",
+        ],
+        extra: "Что вернёт offer без тайм-аута при полной ArrayBlockingQueue?",
+        correct: "false",
+        wrong: "Будет ждать места",
+        cues: ["производител,потребител,producer,consumer", "put,take,offer,poll", "блокиров,огранич,заполн"],
+      },
+      2.25: {
+        points: [
+          "Связал Semaphore с числом разрешений",
+          "Объяснил одноразовую защёлку",
+          "Описал повторные фазы барьера",
+        ],
+        extra: "Как ждать всех участников после каждого из многих этапов?",
+        correct: "CyclicBarrier",
+        wrong: "Один CountDownLatch на все этапы",
+        cues: ["разрешен,Semaphore", "countDown,однораз,защёлк", "барьер,barrier,фаз"],
+      },
+      2.26: {
+        points: [
+          "Различил ожидание и активные попытки без прогресса",
+          "Различил голодание и конкуренцию",
+          "Предложил диагностику и способ предотвращения",
+        ],
+        extra: "Как избежать цикла захвата двух замков?",
+        correct: "Всегда брать их в одном порядке",
+        wrong: "Увеличить число потоков",
+        cues: [
+          "deadlock,livelock,взаимн",
+          "starvation,contention,голодан,конкурен",
+          "dump,порядок,задерж,профил",
+        ],
+      },
+      3.1: {
+        points: [
+          "Описал риск чтения старого значения",
+          "Сравнил volatile и общий монитор",
+          "Обосновал выбор с учётом пропущенных обновлений",
+        ],
+        extra: "Что выбрать, если нужно получить каждое изменение по порядку?",
+        correct: "Очередь событий",
+        wrong: "Только последнее volatile-значение",
+        cues: ["стар,видим", "volatile,монитор,синхрониз", "пропус,событи,последн"],
+      },
+      3.2: {
+        points: [
+          "Показал потерянный инкремент",
+          "Сравнил AtomicLong и LongAdder",
+          "Различил точные номера и метрики",
+        ],
+        extra: "Что подходит для выдачи уникальных последовательных номеров одним счётчиком?",
+        correct: "AtomicLong.incrementAndGet()",
+        wrong: "LongAdder.sum() после increment()",
+        cues: ["потер,++,одновремен", "AtomicLong,LongAdder", "точн,метрик,номер,снимок"],
+      },
+      3.3: {
+        points: [
+          "Проверил независимость переменных",
+          "Сравнил раздельные счётчики и общий замок",
+          "Обосновал, нужен ли согласованный снимок",
+        ],
+        extra: "Когда стоит пересмотреть независимые счётчики?",
+        correct: "Когда важна точная пара в один момент",
+        wrong: "Как только потоков станет больше двух",
+        cues: ["независим,инвариант", "atomic,замок,счётчик", "снимок,согласован"],
+      },
+      3.4: {
+        points: [
+          "Привёл пример процента больше 100 из-за несогласованных чтений",
+          "Сравнил один монитор и замену неизменяемой пары",
+          "Обосновал выбор и определил случай нулевого знаменателя",
+        ],
+        extra: "Достаточно ли защитить замком только расчёт, если писатели его не берут?",
+        correct: "Нет, обновления тоже должны соблюдать протокол",
+        wrong: "Да, если расчёт внутри synchronized",
+        cues: ["процент,%,issued,done,выдан", "монитор,CAS,AtomicReference", "нул,0,знаменател"],
+      },
+      3.5: {
+        points: [
+          "Уточнил требования к порядку, дублям и обходу",
+          "Сравнил конкурентный набор и копирование под замком",
+          "Обосновал допустимость изменений во время обхода",
+        ],
+        extra: "Сохранит ли newKeySet повторные равные элементы?",
+        correct: "Нет, это множество",
+        wrong: "Да, это список",
+        cues: [
+          "поряд,дубл,повтор,обход",
+          "newKeySet,ConcurrentHashMap,копи,замок",
+          "снимок,изменен,итератор",
+        ],
+      },
+      3.6: {
+        points: [
+          "Показал двойное вычисление при промахе",
+          "Сравнил computeIfAbsent и общую Future",
+          "Учёл длительность работы и удаление ошибочной записи",
+        ],
+        extra: "Устранит ли putIfAbsent(key, load()) двойной вызов load?",
+        correct: "Нет, аргумент вычисляется до вызова",
+        wrong: "Да, метод вызовет load один раз",
+        cues: ["двой,повтор,промах,дублир", "computeIfAbsent,Future", "долг,сбой,ошиб,удал"],
+      },
+      3.7: {
+        points: [
+          "Показал риск смешать две версии настроек",
+          "Сравнил замену объекта и блокировку чтения",
+          "Обосновал единое чтение ссылки на запрос",
+        ],
+        extra: "Как получить согласованную пару из volatile-ссылки на неизменяемый Config?",
+        correct: "Сохранить ссылку один раз и читать из неё",
+        wrong: "Снова читать поле ссылки перед каждым параметром",
+        cues: ["верси,смеш,смесь", "volatile,lock,блокиров,неизмен", "ссылк,один раз"],
+      },
+      3.8: {
+        points: [
+          "Разобрал риск общего списка и последовательного ожидания",
+          "Сравнил invokeAll и получение по готовности",
+          "Указал, кто объединяет ответы и обрабатывает ошибки",
+        ],
+        extra: "Как получать готовые результаты без ожидания первого отправленного задания?",
+        correct: "CompletionService.take()",
+        wrong: "Обход Future в порядке отправки",
+        cues: ["список,гонк,последовательн", "invokeAll,CompletionService", "ошиб,результат,исключен"],
+      },
+      3.9: {
+        points: [
+          "Различил первое завершение и первый успех",
+          "Сравнил invokeAny и собственную проверку ответов",
+          "Учёл отмену и отказ всех задач",
+        ],
+        extra: "Что произойдёт при invokeAny без тайм-аута, если все задачи выбросили исключения?",
+        correct: "ExecutionException",
+        wrong: "Вернётся null",
+        cues: ["перв,успех,успешн", "invokeAny,CompletionService", "отмен,ошиб,тайм"],
+      },
+      "3.10": {
+        points: [
+          "Пояснил умножение времени ожидания",
+          "Сравнил invokeAll с общим временем и poll с остатком",
+          "Учёл отмену и сбор успешных ответов",
+        ],
+        extra: "Чем измерять прошедшее время для расчёта остатка?",
+        correct: "System.nanoTime()",
+        wrong: "Часами календарного времени с часовым поясом",
+        cues: ["тайм,врем,срок", "invokeAll,poll", "отмен,успешн,cancel"],
+      },
+      3.11: {
+        points: [
+          "Описал переполнение очереди и зависание при завершении",
+          "Сравнил маркеры и poll с проверкой завершения",
+          "Объяснил порядок завершения производителей и потребителей",
+        ],
+        extra: "Сколько маркеров нужно для четырёх потребителей, если каждый выходит после первого маркера?",
+        correct: "Четыре после завершения всех производителей",
+        wrong: "Один на всю очередь",
+        cues: ["переполн,завис,памят,очеред", "маркер,poll,poison", "производител,потребител,заверш"],
+      },
+      3.12: {
+        points: [
+          "Показал гонку между проверкой и увеличением счётчика",
+          "Сравнил семафор и ограниченный пул",
+          "Учёл время жизни запроса и освобождение разрешения",
+        ],
+        extra: "Когда возвращать разрешение при асинхронном вызове?",
+        correct: "Когда операция завершилась или не смогла стартовать",
+        wrong: "Сразу после получения Future",
+        cues: ["провер,гонк,превыс", "semaphore,семафор,пул", "release,освобожд,заверш"],
+      },
+      4.1: {
+        points: [
+          "Различил параллельность и распределение по узлам",
+          "Объяснил неопределённость при сетевом сбое",
+          "Сравнил шардирование, репликацию и защиту от повторов",
+        ],
+        extra: "Тайм-аут оплаты доказывает, что списания не было?",
+        correct: "Нет, ответ мог потеряться после списания",
+        wrong: "Да, операция автоматически откатилась",
+        cues: ["узл,распредел,параллел", "сбой,отказ,тайм", "шард,реплик,идемпотент"],
+      },
+      4.2: {
+        points: [
+          "Описал обмен клиента и сервера через сокет",
+          "Отличил RMI от HTTP и REST на примере Spring",
+          "Сравнил синхронное и асинхронное ожидание",
+        ],
+        extra:
+          "Что будет, если обе стороны ждут readLine без тайм-аута и никто не пишет и не закрывает соединение?",
+        correct: "Обе останутся ждать",
+        wrong: "Первая автоматически получит пустую строку",
+        cues: ["сокет,socket", "HTTP,RMI,REST", "синхрон,ожидан,future"],
+      },
+      4.3: {
+        points: [
+          "Назвал состояние, адрес, сообщения и почтовый ящик",
+          "Объяснил последовательность внутри актора и параллельность между акторами",
+          "Показал иерархию и маршрутизацию в №8",
+        ],
+        extra: "Что гарантирует возврат из tell в №8?",
+        correct: "Вызов отправки завершён, обработка может ещё ждать",
+        wrong: "Сборщик уже обновил индекс",
+        cues: ["состоян,сообщен,ящик,mailbox", "очеред,последовательн,параллел", "маршрут,router,иерарх"],
+      },
+      4.4: {
+        points: [
+          "Выдал пары для слов в двух фрагментах",
+          "Сгруппировал одинаковые ключи",
+          "Показал свёртку и перенос на индекс наследования",
+        ],
+        extra: "Что должно прийти на один вызов reduce в Word Count?",
+        correct: "Одно слово и значения для него",
+        wrong: "Все слова из одного файла",
+        cues: ["map,пар,слов", "ключ,shuffle,групп", "reduce,сумм,наследник"],
+      },
+      4.5: {
+        points: [
+          "Описал блоки, копии и узлы HDFS",
+          "Объяснил роль YARN и распределение ресурсов",
+          "Показал повтор задач и отличие локального режима",
+        ],
+        extra: "В №7 нужен работающий кластер YARN?",
+        correct: "Нет, используется LocalJobRunner",
+        wrong: "Да, без него нельзя вызвать map",
+        cues: ["HDFS,блок,копи,NameNode", "YARN,ресурс", "повтор,локальн,LocalJobRunner"],
+      },
+      4.6: {
+        points: [
+          "Разделил роли Driver, Executor и менеджера кластера",
+          "Описал RDD и ленивость преобразований",
+          "Сравнил граф Spark и отдельные задания Hadoop",
+        ],
+        extra: "Что запускает вычисление цепочки в №9?",
+        correct: "collectAsMap",
+        wrong: "flatMapToPair",
+        cues: ["driver,драйвер,executor,исполнител", "RDD,ленив,преобразован", "граф,стади,Hadoop,MapReduce"],
+      },
+      4.7: {
+        points: [
+          "Сравнил конечный вход и поток событий",
+          "Показал распределение ключей и состояние операторов",
+          "Объяснил восстановление из контрольной точки",
+        ],
+        extra: "Что нужно для повторного чтения событий после сбоя?",
+        correct: "Источник с возможностью воспроизведения",
+        wrong: "Только отметка времени Watermark",
+        cues: ["конечн,поток,окн", "keyBy,ключ,состоян", "checkpoint,восстанов,контрольн"],
+      },
+      4.8: {
+        points: [
+          "Показал зависимости и параллельные ветви DAG",
+          "Назвал роль оператора, планировщика и исполнителя",
+          "Объяснил расписание, состояния и безопасный повтор",
+        ],
+        extra: "Кто решает, что зависимости задачи выполнены?",
+        correct: "Планировщик",
+        wrong: "Веб-интерфейс",
+        cues: ["зависим,граф,DAG", "планировщик,оператор,исполнитель", "расписан,повтор,идемпотент"],
+      },
+      4.9: {
+        points: [
+          "Разделил Workflow и Activity",
+          "Объяснил Worker, очередь и воспроизведение истории",
+          "Учёл повторы внешних действий и расписания",
+        ],
+        extra: "Что происходит с уже записанным результатом Activity при воспроизведении Workflow?",
+        correct: "Берётся из истории",
+        wrong: "Внешняя операция всегда выполняется заново",
+        cues: ["Workflow,Activity", "worker,очеред,истори", "повтор,расписан,schedule"],
+      },
+      "4.10": {
+        points: [
+          "Сравнил ядро ОС, изоляцию и ресурсы",
+          "Описал образ, слои, сборку и жизненный цикл",
+          "Объяснил сети, тома и Compose",
+        ],
+        extra: "Что сохраняет данные после удаления контейнера?",
+        correct: "Отдельный том, если его не удалили",
+        wrong: "Записываемый слой удалённого контейнера",
+        cues: ["ядр,изоляц,ресурс", "сло,образ,сборк", "сет,том,Compose"],
+      },
+      4.11: {
+        points: [
+          "Разделил менеджеров и рабочие узлы",
+          "Связал сервис, задачу и число реплик",
+          "Описал восстановление и ограничение кворума",
+        ],
+        extra: "Переедет ли локальный том автоматически на другой узел?",
+        correct: "Нет, доступность данных нужно обеспечить отдельно",
+        wrong: "Да, вместе с задачей",
+        cues: ["менеджер,manager,узл,worker", "задач,реплик,сервис", "восстанов,кворум,отказ"],
+      },
+      4.12: {
+        points: [
+          "Назвал компоненты управляющей части и рабочего узла",
+          "Различил Pod, Deployment, Service и масштабирование",
+          "Описал конфигурацию, секреты и постоянное хранилище",
+        ],
+        extra: "Как дать клиенту стабильную точку доступа к меняющимся Pod?",
+        correct: "Service",
+        wrong: "ConfigMap",
+        cues: ["компонент,узел,узл,kubelet,etcd", "Pod,Deployment,Service,HPA", "ConfigMap,Secret,Volume"],
+      },
+    };
+    const pairs = [
+      [
+        "1.1",
+        "Число и пустое значение",
+        "const count: number = 42;\nlet limit: number | null = null;",
+        "int count = 42;\nInteger limit = null;",
+        "Для примитива `int` значение `null` недопустимо. Обёртку `Integer` можно распаковать только при наличии значения.",
+      ],
+      [
+        "1.2",
+        "Обойти элементы",
+        "for (const name of names) {\n  console.log(name);\n}",
+        "for (String name : names) {\n    System.out.println(name);\n}",
+        "Справа в Java нужен массив или `Iterable`. Слева можно использовать `var`.",
+      ],
+      [
+        "1.2",
+        "Выбрать значение",
+        'const label = ok ? "Да" : "Нет";',
+        'String label = ok ? "Да" : "Нет";',
+        "У тернарной операции знакомая форма. В Java условие должно давать логическое значение.",
+      ],
+      [
+        "1.2",
+        "Разобрать несколько вариантов",
+        'function label(n: number) {\n  switch (n) {\n    case 1: return "Один";\n    default: return "Другой";\n  }\n}',
+        'String label(int n) {\n    return switch (n) {\n        case 1 -> "Один";\n        default -> "Другой";\n    };\n}',
+        "В Java `switch` может быть выражением. После стрелочной ветки не нужен `break`.",
+      ],
+      [
+        "1.3",
+        "Описать объект",
+        'type User = { name: string };\nconst u: User = { name: "Аня" };\nconsole.log(u.name);',
+        'record User(String name) {}\nvar u = new User("Аня");\nSystem.out.println(u.name());',
+        "`record` создаёт класс с конструктором и методами доступа. Тип TS после компиляции исчезает.",
+      ],
+      [
+        "1.3",
+        "Описать контракт",
+        "interface Store {\n  get(id: number): string;\n}",
+        "interface Store {\n    String get(int id);\n}",
+        "В Java возвращаемый тип стоит перед именем. Для реализации контракта класс указывает `implements Store` или наследует реализацию.",
+      ],
+      [
+        "1.4",
+        "Добавить элемент в список",
+        "const ids: number[] = [];\nids.push(7);\nconst first = ids[0];",
+        "List<Integer> ids = new ArrayList<>();\nids.add(7);\nint first = ids.get(0);",
+        "`List.of(7)` создаёт список, в который нельзя добавлять элементы. Для изменяемого списка используй `ArrayList`.",
+      ],
+      [
+        "1.4",
+        "Собрать уникальные имена",
+        'const names = new Set<string>();\nnames.add("A");\nnames.has("A");',
+        'Set<String> names = new HashSet<>();\nnames.add("A");\nnames.contains("A");',
+        "У `HashSet` нет гарантии порядка обхода. Для порядка вставки есть `LinkedHashSet`.",
+      ],
+      [
+        "1.4",
+        "Добавить наследника по ключу",
+        'const index = new Map<string, Set<string>>();\nconst kids = index.get("Base") ?? new Set<string>();\nkids.add("A");\nindex.set("Base", kids);',
+        'Map<String, Set<String>> index = new HashMap<>();\nindex.computeIfAbsent("Base", k -> new HashSet<>())\n     .add("A");',
+        "`computeIfAbsent` создаёт множество при отсутствии значения. Для общего доступа из потоков нужно отдельно защищать и карту, и её значения.",
+      ],
+      [
+        "1.4",
+        "Извлечь первый элемент очереди",
+        'const queue: string[] = [];\nqueue.push("A");\nconst next = queue.shift();',
+        'Queue<String> queue = new ArrayDeque<>();\nqueue.offer("A");\nString next = queue.poll();',
+        "Из пустой очереди `poll()` вернёт `null`. Из пустого массива `shift()` вернёт `undefined`.",
+      ],
+      [
+        "1.5",
+        "Пройти список вручную",
+        "const it = names[Symbol.iterator]();\nlet step = it.next();\nwhile (!step.done) {\n  console.log(step.value);\n  step = it.next();\n}",
+        "Iterator<String> it = names.iterator();\nwhile (it.hasNext()) {\n    System.out.println(it.next());\n}",
+        "Если итератор поддерживает удаление, после `next()` можно вызвать `it.remove()`.",
+      ],
+      [
+        "1.6",
+        "Прочитать текстовый файл",
+        '// Node.js\nimport { readFile } from "node:fs/promises";\nconst text = await readFile("a.txt", "utf8");',
+        'Path path = Path.of("a.txt");\nString text = Files.readString(path);',
+        "Оба варианта загружают весь файл. Вызов Java блокирует текущий поток и может бросить `IOException`.",
+      ],
+      [
+        "1.7",
+        "Передать условие как аргумент",
+        "const positive = (n: number) => n > 0;\npositive(2);",
+        "Predicate<Integer> positive = n -> n > 0;\npositive.test(2);",
+        "В Java лямбда получает тип из функционального интерфейса. Для числа без упаковки есть `IntPredicate`.",
+      ],
+      [
+        "1.8",
+        "Выбрать имена активных пользователей",
+        "const names = users\n  .filter(u => u.active)\n  .map(u => u.name);",
+        "var names = users.stream()\n    .filter(User::active)\n    .map(User::name)\n    .toList();",
+        "Здесь в Java предполагается `record User(String name, boolean active)`. Для получения списка нужна терминальная операция.",
+      ],
+      [
+        "1.8",
+        "Сложить числа",
+        "const sum = nums.reduce((a, b) => a + b, 0);",
+        "int sum = nums.stream()\n    .reduce(0, Integer::sum);",
+        "Начальное значение в Java стоит первым. Для пустого списка результатом будет ноль.",
+      ],
+      [
+        "1.9",
+        "Обработать ошибку",
+        "try {\n  await save();\n} catch (error) {\n  console.error(error);\n}",
+        "try {\n    save();\n} catch (IOException error) {\n    System.err.println(error);\n}",
+        "Здесь `save()` в Java объявляет `throws IOException`. Перехватывается указанный тип и его потомки.",
+      ],
+      [
+        "1.10",
+        "Сравнить строки",
+        "const equal = a === b;",
+        "boolean equal = Objects.equals(a, b);",
+        "Для строк и `null` сравниваем содержимое. Оператор `==` у двух ссылок Java проверит идентичность.",
+      ],
+      [
+        "2.19",
+        "Связать два асинхронных шага",
+        "const user = await loadId()\n  .then(id => loadUser(id));",
+        "CompletableFuture<User> user = loadId()\n    .thenCompose(id -> loadUser(id));",
+        "`thenCompose` связывает операции, уже возвращающие `CompletableFuture`. В Java здесь ещё нет ожидания результата. В JS `await` дождётся итогового значения.",
+      ],
+      [
+        "3.9",
+        "Взять первый успешный результат",
+        "const text = await Promise.any([\n  loadA(), loadB()\n]);",
+        "String text = pool.invokeAny(\n    List.of(() -> loadA(), () -> loadB())\n);",
+        "В Java передаём задачи с синхронными вызовами и ждём успешного ответа. `invokeAny` пытается отменить остальные задачи. `Promise.any` сам их не отменяет.",
+      ],
+    ];
+    // Cues only point to possible coverage. They never select a checkbox or award points.
+    function inspectNotes(number, labels) {
+      const outline = get("outline");
+      outline.replaceChildren();
+      const notes = get("notes").value.trim();
+      if (!notes) return;
+      const cues = criteria[number].cues.map((group) => normalize(group).split(","));
+      const found = new Set();
+      for (const token of notes.split(/([\p{L}\d_]+(?:\(\))?|\+\+|->|::|==|%)/u)) {
+        const word = normalize(token);
+        const matches = cues.map((list) =>
+          list.some((cue) => word === cue || (cue.length > 3 && word.startsWith(cue))),
+        );
+        matches.forEach((match, i) => {
+          if (match) found.add(i);
+        });
+        outline.append(matches.some(Boolean) ? make("mark", token) : token);
+      }
+      outline.append(
+        make(
+          "span",
+          "Подсветка показывает совпадения слов. Проверь смысл сам — баллы зависят от твоих отметок.",
+        ),
+      );
+      labels.forEach((label, i) => {
+        const row = make("span", "");
+        row.append(label.lastChild);
+        row.append(
+          make("small", found.has(i) ? "Есть совпадение в тезисах" : "Проверь, упомянул ли это вслух"),
+        );
+        label.append(row);
+      });
+    }
+    const items = groups.flatMap((g) => g.cards);
+    const byNumber = new Map(items.map((item) => [item.number, item]));
+    const topics = [
+      ["Типы, классы и равенство", "1.1 1.3 1.10"],
+      ["Условия, циклы, коллекции и обход", "1.2 1.4 1.5"],
+      ["Файлы и исключения", "1.6 1.9"],
+      ["Лямбды и Stream API", "1.7 1.8"],
+      ["Общая память и видимость", "2.1 2.3 2.9 2.10 2.11 3.1"],
+      ["Гонки, замки и атомарные операции", "2.4 2.5 2.6 2.7 2.8 3.2 3.3 3.4"],
+      ["Изоляция данных и публикация", "2.12 2.13 2.14 2.15 3.7"],
+      ["Задачи, пулы и отмена", "2.16 2.17 2.18 2.19 2.20 2.21 2.22 3.8 3.9 3.10"],
+      ["Коллекции, очереди и координация", "2.23 2.24 2.25 3.5 3.6 3.11 3.12"],
+      ["Прогресс и взаимные блокировки", "2.2 2.26"],
+      ["Сеть и акторы", "4.1 4.2 4.3"],
+      ["MapReduce, Hadoop, Spark и Flink", "4.4 4.5 4.6 4.7"],
+      ["Оркестрация процессов", "4.8 4.9"],
+      ["Контейнеры и кластеры", "4.10 4.11 4.12"],
+    ].map(([name, numbers], i) => {
+      const cards = numbers.split(" ").map((n) => byNumber.get(n));
+      get("topic").add(new Option(name, i));
+      return { name, title: make("h2", name), cards };
+    });
+    const grades = { known: "Знаю", unsure: "Плаваю", unknown: "Не знаю" };
+    const key = "omstu.parallel.exam.ratings.v1";
+    let ratings = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(key)) ?? {};
+      for (const { number } of items)
+        if (Object.hasOwn(grades, saved[number])) ratings[number] = saved[number];
+    } catch {
+      get("storage-error").hidden = false;
+    }
+    function save(number, grade) {
+      if (grade) ratings[number] = grade;
+      else delete ratings[number];
+      try {
+        localStorage.setItem(key, JSON.stringify(ratings));
+      } catch {
+        get("storage-error").hidden = false;
+      }
+      updateProgress();
+    }
+    const gradeKeys = Object.keys(grades);
+    for (const value of gradeKeys) get("level").add(new Option(grades[value], value));
+    const weak = () => items.filter(({ number }) => ["unknown", "unsure"].includes(ratings[number]));
+    function updateProgress() {
+      const values = Object.values(ratings);
+      const count = (grade) => values.filter((x) => x === grade).length;
+      get("known-count").textContent = "Знаю " + count("known") + " из " + items.length;
+      get("unrated").textContent = "Без отметки · " + (items.length - values.length);
+      get("legend").replaceChildren();
+      for (const grade of gradeKeys) {
+        const label = make("span", grades[grade] + " · " + count(grade));
+        label.dataset.grade = grade;
+        get("legend").append(label);
+        get("meter").querySelector('[data-grade="' + grade + '"]').style.width =
+          (count(grade) * 100) / items.length + "%";
+      }
+      get("review").textContent = "Повторение · " + weak().length;
+      for (const { number, badge, bar } of items) {
+        const grade = ratings[number];
+        badge.hidden = !grade;
+        badge.textContent = grades[grade] ?? "";
+        badge.dataset.grade = grade ?? "";
+        for (const btn of bar.querySelectorAll("[data-grade]"))
+          btn.setAttribute("aria-pressed", grade === btn.dataset.grade);
+      }
+      for (const topic of topics) {
+        const known = topic.cards.filter((c) => ratings[c.number] === "known").length;
+        topic.title.textContent = topic.name + " · знаю " + known + " из " + topic.cards.length;
+      }
+    }
+    function action(text, fn) {
+      const button = make("button", text);
+      button.type = "button";
+      button.onclick = fn;
+      return button;
+    }
+    for (const item of items) {
+      const { card, number } = item;
+      item.badge = make("span", "");
+      item.badge.className = "badge";
+      card.querySelector("summary").append(item.badge);
+      const bar = (item.bar = make("div", ""));
+      bar.className = "gradebar";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "Самооценка " + number);
+      for (const grade of gradeKeys) {
+        const button = action(grades[grade], () => {
+          const clear = mode !== "review" && ratings[number] === grade;
+          save(number, clear ? null : grade);
+          if (mode === "review") {
+            reviewIndex++;
+            show();
+            get("status").scrollIntoView({ block: "start" });
+          } else if (get("level").value) show();
+        });
+        button.dataset.grade = grade;
+        bar.append(button);
+      }
+      const practice = action("Ответить устно", () => {
+        select("oral");
+        startExam([item]);
+      });
+      practice.className = "practice";
+      bar.append(practice);
+      card.append(bar);
+    }
+    updateProgress();
+    let mode,
+      ticket,
+      reviewList = [],
+      reviewIndex = 0,
+      visible = [];
     function allOpen() {
       return visible.length > 0 && visible.every((card) => card.open);
     }
@@ -1209,46 +2604,117 @@ synchronized double percent() {
     }
     function show() {
       hideTip();
-      const query = normalize(get("query").value.trim());
-      const byNumber = /^\d+\.\d+$/.test(query);
-      const requestedNumber = query === "2.29" ? "2.20" : query;
-      const block = Number(get("block").value);
       visible = [];
-      groups.forEach(({ title, cards }, b) => {
+      const query = normalize(get("query").value.trim());
+      const filter = mode === "topics" ? "topic" : "block";
+      const selected = Number(get(filter).value);
+      const grade = get("level").value;
+      const listing = mode === "all" || mode === "topics";
+      const review = mode === "review";
+      const sections = mode === "topics" ? topics : groups;
+      sections.forEach(({ title, cards }, index) => {
         title.hidden = true;
-        cards.forEach(({ card, number, search }, i) => {
-          const matches = byNumber ? number === requestedNumber : search.includes(query);
-          const inBlock = block === -1 || block === b;
-          card.hidden = mode === "all" ? !inBlock || !matches : ticket[b] !== i;
-          if (!card.hidden) {
+        for (const { card, number, b, i, search } of cards) {
+          const matches = /^\d+\.\d+$/.test(query)
+            ? number === (query === "2.29" ? "2.20" : query)
+            : search.includes(query);
+          const inGroup = selected === -1 || index === selected;
+          const inLevel = !grade || (ratings[number] ?? "new") === grade;
+          const included = listing
+            ? inGroup && inLevel && matches
+            : review
+              ? reviewList[reviewIndex]?.number === number
+              : ticket[b] === i;
+          card.hidden = !included;
+          if (included) {
             title.hidden = false;
             visible.push(card);
           }
-        });
+        }
       });
-      const count = block === -1 ? data.reduce((sum, g) => sum + g.length, 0) : data[block].length;
-      get("status").textContent =
-        mode === "all"
-          ? visible.length
-            ? "Найдено вопросов — " + visible.length + " из " + count
-            : "Ничего не найдено. Измени запрос или выбери другой блок."
-          : "4 вопроса · максимум 40 баллов";
+      const count = selected === -1 ? items.length : sections[selected].cards.length;
+      get("retry").hidden = !review || visible.length > 0;
+      get("again").hidden = !weak().length;
+      get("actions").hidden = review && !visible.length;
+      get("study-help").hidden = review && !visible.length;
+      let status = "4 вопроса · максимум 40 баллов";
+      if (listing)
+        status = visible.length
+          ? "Найдено вопросов — " + visible.length + " из " + count
+          : "Ничего не найдено. Измени запрос или фильтр.";
+      if (review) {
+        if (visible.length)
+          status =
+            "Повторение · " +
+            (reviewIndex + 1) +
+            " из " +
+            reviewList.length +
+            ". Вспомни ответ, раскрой карточку и выбери отметку, чтобы перейти дальше.";
+        else if (!reviewList.length)
+          status = "Пока нечего повторять. Сюда попадут карточки с отметками «Не знаю» и «Плаваю».";
+        else status = "Круг завершён. Осталось повторить — " + weak().length + ".";
+      }
+      get("status").textContent = status;
       updateExpand();
     }
+    function randomTicket() {
+      return groups.map(({ cards }) => Math.floor(Math.random() * cards.length));
+    }
     function select(name) {
+      hideTip();
+      clearAudio();
       mode = name;
-      get("filters").hidden = mode !== "all";
-      for (const id of ["draw", "example", "all"]) get(id).setAttribute("aria-pressed", mode === id);
-      get("block").value = "-1";
-      get("query").value = "";
-      for (const { cards } of groups) for (const { card } of cards) card.open = false;
-      if (mode === "example") ticket = sample;
-      if (mode === "draw") ticket = data.map((group) => Math.floor(Math.random() * group.length));
+      const ticketMode = ["draw", "example"].includes(name);
+      const listing = name === "all" || name === "topics";
+      get("sheet").hidden = name !== "cheat";
+      get("exam").hidden = name !== "oral";
+      get("intro").hidden = false;
+      get("question").hidden = true;
+      get("results").hidden = true;
+      get("study").hidden = name === "cheat" || name === "oral";
+      get("cards").hidden = get("study").hidden;
+      get("cards").classList.remove("exam-mode");
+      get("filters").hidden = !listing;
+      get("block").hidden = name === "topics";
+      get("topic").hidden = name !== "topics";
+      get("ticket-info").hidden = !ticketMode;
+      for (const id of ["example", "draw"]) {
+        get(id).hidden = !ticketMode;
+        get(id).setAttribute("aria-pressed", id === name);
+      }
+      for (const btn of get("modes").children)
+        btn.setAttribute("aria-pressed", btn.id === (ticketMode ? "tickets" : name));
+      get("block").value = get("topic").value = "-1";
+      get("level").value = get("query").value = "";
+      if (name === "cheat") {
+        renderSheet();
+        return;
+      }
+      if (name === "oral") return;
+      for (const { card } of items) card.open = false;
+      if (name === "example") ticket = sample;
+      if (name === "draw") ticket = randomTicket();
+      if (name === "review") {
+        reviewIndex = 0;
+        reviewList = weak().sort(
+          (a, b) => gradeKeys.indexOf(ratings[b.number]) - gradeKeys.indexOf(ratings[a.number]),
+        );
+      }
+      const sections = name === "topics" ? topics : groups;
+      const container = get("cards");
+      if (container.firstElementChild !== sections[0].title)
+        container.replaceChildren(
+          ...sections.flatMap((group) => [group.title, ...group.cards.map((item) => item.card)]),
+        );
       show();
     }
-    for (const name of ["all", "draw", "example"]) get(name).onclick = () => select(name);
+    for (const button of get("modes").children)
+      button.onclick = () => select(button.id === "tickets" ? "example" : button.id);
+    for (const name of ["draw", "example"]) get(name).onclick = () => select(name);
+    get("again").onclick = () => select("review");
+    get("explore").onclick = () => select("all");
     get("query").oninput = show;
-    get("block").onchange = show;
+    for (const name of ["block", "level", "topic"]) get(name).onchange = show;
     get("cards").addEventListener(
       "toggle",
       (e) => {
@@ -1271,6 +2737,253 @@ synchronized double percent() {
       for (const card of closedBeforePrint) card.open = false;
       closedBeforePrint = [];
     });
+
+    let masked = false;
+    function renderSheet() {
+      const query = normalize(get("find-pair").value.trim());
+      const list = get("pairs");
+      list.replaceChildren();
+      for (const [number, title, ts, java, note] of pairs) {
+        if (!normalize([number, title, ts, java, note].join(" ")).includes(query)) continue;
+        const article = make("article", "");
+        const heading = make("div", "");
+        heading.className = "topline";
+        heading.append(
+          make("h3", title),
+          action("Вопрос " + number, () => {
+            select("all");
+            get("query").value = number;
+            show();
+            const card = byNumber.get(number).card;
+            card.open = true;
+            card.scrollIntoView();
+          }),
+        );
+        const pair = make("div", "");
+        pair.className = "pair";
+        const left = snippet(ts);
+        const right = snippet(java);
+        left.prepend(make("strong", "TypeScript"));
+        right.prepend(make("strong", "Java"));
+        const hint = prose("p", note);
+        const reveal = action("Показать Java", () => {
+          hint.hidden = right.hidden = false;
+          reveal.hidden = true;
+        });
+        hint.hidden = right.hidden = masked;
+        reveal.hidden = !masked;
+        pair.append(left, reveal, right);
+        article.append(heading, pair, hint);
+        list.append(article);
+      }
+      if (!list.children.length) list.append(make("p", "Нет совпадений. Попробуй другое слово."));
+    }
+    get("mask").onclick = () => {
+      masked = !masked;
+      get("mask").textContent = masked ? "Показать всю Java" : "Скрыть Java";
+      renderSheet();
+    };
+    get("find-pair").oninput = renderSheet;
+
+    // A recording lives only until the question changes. Ignore late permission replies.
+    let recording,
+      audioURL,
+      request = 0;
+    function clearAudio() {
+      request++;
+      const rec = recording;
+      recording = null;
+      if (rec) {
+        rec.ondataavailable = rec.onstop = null;
+        if (rec.state !== "inactive") rec.stop();
+        rec.stream.getTracks().forEach((track) => track.stop());
+      }
+      const audio = get("playback");
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.hidden = true;
+      if (audioURL) URL.revokeObjectURL(audioURL);
+      audioURL = null;
+      get("notes").value = "";
+      get("outline").textContent = "";
+      get("rubric").replaceChildren();
+      get("record").disabled = false;
+      get("record").textContent = "Записать голос";
+      get("record").setAttribute("aria-pressed", "false");
+      get("audio-hint").textContent = "Запись доступна только до перехода к следующему вопросу.";
+    }
+    function stopRecording() {
+      if (recording?.state === "recording") {
+        recording.stop();
+        recording.stream.getTracks().forEach((track) => track.stop());
+        get("record").disabled = true;
+        get("audio-hint").textContent = "Запись остановлена.";
+      }
+    }
+    get("record").onclick = async () => {
+      if (recording) {
+        stopRecording();
+        return;
+      }
+      const id = ++request;
+      const btn = get("record");
+      btn.disabled = true;
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (id !== request || get("speak").hidden) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = () => {
+          stream.getTracks().forEach((track) => track.stop());
+          if (id !== request) return;
+          const audio = get("playback");
+          audioURL = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType }));
+          audio.src = audioURL;
+          audio.hidden = false;
+          btn.setAttribute("aria-pressed", "false");
+          btn.textContent = "Запись завершена";
+          get("audio-hint").textContent = "После уточнения можно прослушать запись.";
+        };
+        recorder.start();
+        recording = recorder;
+        btn.disabled = false;
+        btn.textContent = "Остановить запись";
+        btn.setAttribute("aria-pressed", "true");
+        get("audio-hint").textContent = "Идёт запись. Она остановится при переходе к уточнению.";
+      } catch {
+        stream?.getTracks().forEach((track) => track.stop());
+        if (id === request)
+          get("audio-hint").textContent = "Микрофон недоступен. Ответь без записи или напиши тезисы.";
+      }
+    };
+    window.addEventListener("pagehide", clearAudio);
+
+    let examItems = [],
+      answers = [];
+    const weights = [3, 3, 2];
+    function startExam(chosen) {
+      examItems = chosen;
+      answers = [];
+      get("intro").hidden = get("results").hidden = true;
+      get("question").hidden = false;
+      ask();
+    }
+    function ask() {
+      clearAudio();
+      hideTip();
+      const item = examItems[answers.length];
+      get("step").textContent =
+        "Вопрос " + (answers.length + 1) + " из " + examItems.length + " · " + blocks[item.b];
+      get("cards").hidden = get("follow").hidden = get("check").hidden = true;
+      get("speak").hidden = false;
+      get("prompt").replaceChildren(item.number + " ", prose("span", item.q, false));
+      get("prompt").focus({ preventScroll: true });
+      get("question").scrollIntoView({ block: "start" });
+    }
+    get("start").onclick = () => startExam(randomTicket().map((i, b) => groups[b].cards[i]));
+    get("sample-exam").onclick = () => startExam(sample.map((i, b) => groups[b].cards[i]));
+    get("exit").onclick = () => select("oral");
+    get("answered").onclick = () => {
+      stopRecording();
+      get("speak").hidden = true;
+      get("follow").hidden = false;
+      const item = examItems[answers.length];
+      const { extra, correct, wrong } = criteria[item.number];
+      get("extra").textContent = extra;
+      const options = Math.random() < 0.5 ? [correct, wrong] : [wrong, correct];
+      get("choices").replaceChildren(
+        ...options.map((option) => action(option, () => checkAnswer(item, option === correct))),
+      );
+      get("extra").focus();
+    };
+    function checkAnswer(item, passed) {
+      const { points, correct } = criteria[item.number];
+      get("follow").hidden = true;
+      get("check").hidden = false;
+      const feedback = get("feedback");
+      feedback.dataset.grade = passed ? "known" : "unknown";
+      feedback.replaceChildren(
+        make("strong", criteria[item.number].extra),
+        passed ? "Верно · +2 балла." : "Ошибка · 0 баллов.",
+        " Правильный ответ — " + correct + ".",
+      );
+
+      const boxes = points.map(() => document.createElement("input"));
+      const score = () => boxes.reduce((sum, box, i) => sum + (box.checked ? weights[i] : 0), passed ? 2 : 0);
+      const total = () => (get("points").textContent = score() + " из 10 баллов");
+      get("rubric").replaceChildren(
+        ...boxes.map((box, i) => {
+          box.type = "checkbox";
+          box.onchange = total;
+          const label = make("label", "");
+          label.append(box, points[i] + " · " + weights[i] + " б.");
+          return label;
+        }),
+      );
+      inspectNotes(item.number, [...get("rubric").children]);
+      total();
+      const next = get("forward");
+      next.textContent = answers.length + 1 === examItems.length ? "Показать итог" : "Следующий вопрос";
+      next.onclick = () => {
+        const value = score();
+        const missed = points.filter((_, i) => !boxes[i].checked);
+        if (!passed) missed.push(criteria[item.number].extra + " " + correct);
+        const grade = value === 10 ? "known" : value >= 5 ? "unsure" : "unknown";
+        answers.push({ item, value, missed, grade });
+        save(item.number, grade);
+        if (answers.length === examItems.length) finishExam();
+        else ask();
+      };
+      get("cards").hidden = false;
+      get("cards").classList.add("exam-mode");
+      for (const other of items) {
+        other.card.hidden = other !== item;
+        other.card.open = other === item;
+      }
+      visible = [item.card];
+      get("question").scrollIntoView({ block: "start" });
+    }
+    function finishExam() {
+      clearAudio();
+      hideTip();
+      get("question").hidden = get("cards").hidden = true;
+      const results = get("results");
+      results.hidden = false;
+      const score = answers.reduce((sum, a) => sum + a.value, 0);
+      results.replaceChildren(
+        make("h2", "Тренировочный результат · " + score + " из " + answers.length * 10),
+        make("p", "Отметки обновлены. 10 баллов — «Знаю», 5–9 — «Плаваю», до 5 — «Не знаю»."),
+      );
+      for (const { item, value, missed, grade } of answers) {
+        const row = make("article", "");
+        row.append(
+          make("strong", item.number + " · " + value + "/10 · " + grades[grade]),
+          prose("p", item.q, false),
+        );
+        if (missed.length) {
+          const list = make("ul", "");
+          for (const point of missed) list.append(make("li", point));
+          row.append(make("strong", "Повторить"), list);
+        }
+        results.append(row);
+      }
+      const buttons = make("nav", "");
+      buttons.append(action("Ещё билет", () => get("start").click()));
+      if (weak().length)
+        buttons.append(
+          action("Повторить слабые вопросы", () => {
+            select("review");
+            get("study").scrollIntoView();
+          }),
+        );
+      results.append(buttons);
+      results.scrollIntoView();
+    }
     select("example");
   </script>
 </html>
