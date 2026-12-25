@@ -155,14 +155,6 @@
       border-left: 3px solid var(--green);
       margin: 1em 0;
     }
-    @media (max-width: 500px) {
-      #demo {
-        margin: 14px 8px;
-      }
-      button {
-        padding: 6px 9px;
-      }
-    }
     #actor-demo {
       margin: 24px 0;
       padding: 16px 0;
@@ -222,6 +214,83 @@
     }
     h4 {
       margin: 24px 0 10px;
+    }
+    @media screen and (max-width: 640px) {
+      header,
+      article,
+      footer {
+        margin: 16px 14px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+      nav,
+      #steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+      nav a,
+      button,
+      label {
+        box-sizing: border-box;
+        min-height: 44px;
+        touch-action: manipulation;
+      }
+      nav a,
+      label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      nav a {
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--wash);
+        border-radius: 8px;
+      }
+      input[type="checkbox"] {
+        width: 19px;
+        height: 19px;
+        margin-right: 8px;
+      }
+      button {
+        padding: 7px;
+      }
+      #demo {
+        margin: 14px;
+        padding: 12px 0;
+      }
+      #steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bar {
+        margin-bottom: 8px;
+      }
+      #actor-demo button:not(#restart-actors),
+      #next {
+        width: 100%;
+      }
+      pre {
+        padding: 12px;
+        font-size: 13px;
+        overflow-x: auto;
+        white-space: pre;
+        overscroll-behavior-x: contain;
+      }
+      #current-java {
+        white-space: pre-wrap;
+      }
+      :root {
+        scroll-padding-top: 12px;
+      }
+      summary {
+        line-height: 1.55;
+      }
     }
   </style>
   <header>

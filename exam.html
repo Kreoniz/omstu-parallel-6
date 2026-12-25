@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Дифзачёт · 60 вопросов</title>
   <style>
     :root {
@@ -592,15 +592,6 @@
       .pair {
         grid-template-columns: minmax(0, 1fr);
       }
-      #modes {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
-      }
-      #modes button {
-        padding: 6px 1px;
-        font-size: 13px;
-      }
       #legend {
         gap: 4px 10px;
         font-size: 13px;
@@ -652,15 +643,6 @@
     }
     #feedback {
       margin-top: 14px;
-    }
-    @media (max-width: 500px) {
-      #filters input,
-      #find-pair {
-        flex-basis: 100%;
-      }
-      #modes #review {
-        overflow-wrap: normal;
-      }
     }
     #scheme-tools {
       display: grid;
@@ -816,9 +798,6 @@
       margin: 12px 0;
     }
     @media (max-width: 760px) {
-      #modes #schemes {
-        grid-column: 1/-1;
-      }
       .arch-node {
         padding: 8px 6px;
         gap: 6px;
@@ -879,6 +858,472 @@
         print-color-adjust: exact;
       }
     }
+    #dock,
+    .phone-only {
+      display: none;
+    }
+    .illustrated {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-bottom: 12px;
+    }
+    .illustrated h3 {
+      font-size: 17px;
+      margin: 0 0 8px;
+      line-height: 1.55;
+    }
+    .illustrated details {
+      border: 0;
+      padding: 0;
+    }
+    .illustrated summary {
+      color: var(--blue);
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--wash);
+    }
+    .illustrated .architecture {
+      margin: 10px 0;
+    }
+    .diagram-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .diagram-tools button,
+    #jump {
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--blue);
+      font-weight: 550;
+    }
+    #jump {
+      margin-top: 7px;
+    }
+    .diagram-tools svg,
+    #jump svg {
+      width: 18px;
+      height: 18px;
+    }
+    .illustrated .diagram-tools button:last-child {
+      border-color: transparent;
+    }
+    #cards.exam-mode .illustrated :is(h3, .diagram-tools) {
+      display: none;
+    }
+    #cards.exam-mode .illustrated {
+      padding: 0;
+    }
+    @media print {
+      .diagram-tools,
+      #jump,
+      #dock,
+      #sections {
+        display: none !important;
+      }
+      .illustrated summary {
+        display: none;
+      }
+      .illustrated .architecture[hidden] {
+        display: block !important;
+      }
+    }
+    @media screen and (max-width: 760px) {
+      :root {
+        --bottom: calc(65px + env(safe-area-inset-bottom));
+        scroll-padding: 10px 0 calc(var(--bottom) + 10px);
+      }
+      body {
+        margin-top: 0;
+        padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          calc(var(--bottom) + 24px) max(14px, env(safe-area-inset-left));
+      }
+      button:not(.term),
+      select,
+      input:not([type="checkbox"]) {
+        min-height: 44px;
+        touch-action: manipulation;
+      }
+      button,
+      summary {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:not(.term):active,
+      summary:active {
+        background: var(--wash);
+        color: var(--blue);
+      }
+      textarea,
+      select,
+      #filters > *,
+      input[type="search"] {
+        font-size: 16px;
+      }
+      #modes,
+      #study-help,
+      #ticket-info,
+      header > .topline > a {
+        display: none;
+      }
+      header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      header > .topline {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      header h1 {
+        grid-row: 1;
+        grid-column: 1;
+        font-size: clamp(20px, 5.1vw, 25px);
+        margin: 0;
+      }
+      #dictionary {
+        color: var(--blue);
+        border: 0;
+        padding: 6px;
+        font-weight: 600;
+      }
+      #progress,
+      #storage-error {
+        grid-column: 1/-1;
+      }
+      #progress {
+        font-size: 13px;
+      }
+      #meter {
+        height: 5px;
+        margin: 6px 0;
+      }
+      #legend {
+        font-size: 12px;
+        gap: 5px 12px;
+      }
+      #dock {
+        position: fixed;
+        z-index: 4;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0;
+        padding: 5px max(5px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom))
+          max(5px, env(safe-area-inset-left));
+        margin: 0;
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 16px #0000000a;
+      }
+      #dock button {
+        padding: 4px 0;
+        min-height: 54px;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: clamp(11px, 3vw, 13px);
+        line-height: 1.25;
+        color: var(--muted);
+      }
+      #dock [data-go="review"] {
+        position: relative;
+      }
+      #due {
+        position: absolute;
+        top: 0;
+        left: calc(50% + 6px);
+        padding: 1px 5px;
+        border-radius: 12px;
+        background: var(--blue);
+        color: var(--paper);
+        font-size: 11px;
+        font-weight: 650;
+      }
+      #dock svg {
+        width: 22px;
+        height: 22px;
+      }
+      #dock button[aria-pressed="true"] {
+        color: var(--blue);
+        font-weight: 700;
+        background: var(--wash);
+      }
+      #sections {
+        margin: auto auto 0;
+        border-radius: 20px 20px 0 0;
+        width: 100%;
+        padding-bottom: env(safe-area-inset-bottom);
+        overflow: auto;
+      }
+      #sections .hint {
+        padding: 0 6px;
+        margin: 6px 0 0;
+      }
+      .more-list {
+        display: grid;
+        gap: 6px;
+        padding: 12px 16px 18px;
+      }
+      .more-list :is(button, a) {
+        text-align: left;
+        padding: 11px 14px;
+        border: 0;
+        font-weight: 550;
+        text-decoration: none;
+      }
+      dialog form {
+        padding: 10px 14px;
+        gap: 8px;
+      }
+      #entries {
+        padding: 0 14px;
+      }
+      #actions,
+      #filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 10px 0;
+        gap: 7px;
+      }
+      #filters input {
+        grid-row: 1;
+        grid-column: 1/-1;
+        width: 100%;
+        min-width: 0;
+      }
+      #filters select {
+        padding-inline: 7px;
+      }
+      #topic {
+        grid-column: 1/-1;
+      }
+      #topic:not([hidden]) ~ #level {
+        grid-column: 1/-1;
+      }
+      #actions #expand {
+        grid-column: 1/-1;
+      }
+      #actions button {
+        padding: 6px;
+        line-height: 1.3;
+      }
+      #actions #draw {
+        background: var(--blue);
+        color: var(--paper);
+        font-weight: 600;
+      }
+      #actions #example .wide-only {
+        display: none;
+      }
+      .phone-only {
+        display: inline;
+      }
+      #status {
+        font-size: 13px;
+      }
+      #jump {
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        border-color: transparent;
+        background: var(--wash);
+      }
+      #cards h2 {
+        margin: 21px 0 8px;
+        font-size: 18px;
+        line-height: 1.27;
+      }
+      #cards > details {
+        padding: 0;
+      }
+      #cards summary {
+        display: block;
+        position: relative;
+        line-height: 1.5;
+        padding: 13px 27px 13px 0;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      #cards summary::before {
+        content: "";
+        position: absolute;
+        right: 8px;
+        top: 18px;
+        width: 8px;
+        height: 8px;
+        border: solid var(--blue);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      #cards details[open] > summary::before {
+        transform: rotate(225deg);
+        top: 22px;
+      }
+      #cards .illustrated summary {
+        padding-left: 12px;
+      }
+      .illustrated h3 {
+        font-size: 16px;
+      }
+      .illustrated details {
+        padding: 0;
+      }
+      .diagram-tools,
+      .diagram-tools button {
+        flex: 1;
+      }
+      .diagram-tools button {
+        justify-content: center;
+        white-space: nowrap;
+        padding: 6px 4px;
+        gap: 5px;
+      }
+      .diagram-tools {
+        gap: 4px;
+      }
+      .diagram-tools button:last-child {
+        border-color: var(--line);
+      }
+      .arch-info .topline button,
+      .arch-info span {
+        font-size: 13px;
+      }
+      .architecture .arch-note {
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      .arch-node .sub {
+        line-height: 1.4;
+      }
+      .arch-graph {
+        padding-block: 6px;
+      }
+      .arch-legend {
+        margin-inline: 10px;
+      }
+      #cards details p {
+        line-height: 1.65;
+      }
+      #cards details p:first-of-type {
+        margin-top: 4px;
+      }
+      .analogy {
+        padding: 12px 14px;
+      }
+      #cards details > a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .gradebar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 12px 0;
+        margin-top: 12px;
+      }
+      .gradebar button {
+        font-size: 14px;
+        padding: 6px 2px;
+      }
+      .gradebar .practice {
+        grid-column: 1/-1;
+        width: 100%;
+        margin: 0;
+      }
+      .gradebar button::before {
+        margin-right: 4px;
+        width: 6px;
+        height: 6px;
+      }
+      #sheet h2,
+      #exam h2 {
+        font-size: 21px;
+        margin: 18px 0 10px;
+      }
+      #sheet .topline {
+        flex-wrap: nowrap;
+      }
+      #sheet .topline button {
+        flex: none;
+      }
+      #sheet #find-pair {
+        min-width: 0;
+      }
+      #sheet nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      #mask {
+        font-size: 14px;
+        padding: 6px 9px;
+      }
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      pre,
+      .pair pre {
+        font-size: 13px;
+        padding: 12px;
+        white-space: pre;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+      }
+      #intro button,
+      #results button,
+      #retry button {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+      #speak nav,
+      .topline:has(#forward) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      #speak button,
+      #forward {
+        font-size: 15px;
+        padding: 7px;
+      }
+      #question > .topline {
+        flex-wrap: nowrap;
+      }
+      #question > .topline button {
+        flex: none;
+      }
+      #rubric input {
+        width: 20px;
+        height: 20px;
+        align-self: start;
+        margin: 1px 3px 0 0;
+      }
+      #gallery > .topline {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      #gallery > .topline button {
+        padding: 5px;
+        line-height: 1.3;
+        min-height: 52px;
+      }
+      #scheme-tools {
+        margin: 8px 0;
+      }
+    }
   </style>
   <header>
     <div class="topline">
@@ -927,10 +1372,14 @@
       />
     </nav>
     <nav id="actions">
-      <button id="draw">Новый билет</button><button id="example">Пример преподавателя</button>
+      <button id="draw">Новый билет</button
+      ><button id="example">
+        <span class="wide-only">Пример преподавателя</span><span class="phone-only">Образец</span>
+      </button>
       <button id="expand">Раскрыть ответы</button>
     </nav>
     <div id="status" role="status"></div>
+    <button hidden id="jump"></button>
     <p class="hint" id="study-help">
       Подчёркнутые термины можно открыть наведением или нажатием. Отметки сохраняются в этом браузере.
     </p>
@@ -960,7 +1409,7 @@
       <input
         id="find-pair"
         type="search"
-        placeholder="Например, filter или очередь"
+        placeholder="Поиск по коду"
         aria-label="Поиск по шпаргалке"
       /><button id="mask">Скрыть Java</button>
     </nav>
@@ -1022,6 +1471,29 @@
     <div id="results" hidden></div>
   </section>
   <main id="cards"></main>
+  <nav id="dock" aria-label="Разделы тренажёра">
+    <button data-go="tickets">Билеты</button>
+    <button data-go="all">Вопросы</button>
+    <button data-go="schemes">Схемы</button>
+    <button data-go="review">Повтор<span id="due" hidden></span></button>
+    <button id="more" aria-controls="sections" aria-haspopup="dialog">Ещё</button>
+  </nav>
+  <dialog id="sections" aria-labelledby="sections-title">
+    <form method="dialog">
+      <h2 id="sections-title">Разделы</h2>
+      <button>Закрыть</button>
+    </form>
+    <div class="more-list">
+      <button data-go="topics">Вопросы по темам</button>
+      <button data-go="cheat">Шпаргалка TS → Java</button>
+      <button data-go="oral">Устный экзамен</button>
+      <button data-go="dictionary">Словарь</button>
+      <a href="guide.html">Разбор лабораторных №7–9 →</a>
+      <p class="hint">
+        Нажми на подчёркнутый термин, чтобы увидеть определение. Отметки сохраняются в этом браузере.
+      </p>
+    </div>
+  </dialog>
   <div id="tip" role="tooltip" hidden></div>
   <dialog id="glossary" aria-labelledby="dictionary-title">
     <form method="dialog">
@@ -1707,11 +2179,12 @@ synchronized double percent() {
       const rect = button.getBoundingClientRect();
       const gap = 9;
       const left = rect.left + (rect.width - tip.offsetWidth) / 2;
-      const available = Math.max(rect.top, innerHeight - rect.bottom) - gap - 12;
+      const bottom = innerHeight - get("dock").offsetHeight;
+      const available = Math.max(rect.top, bottom - rect.bottom) - gap - 12;
       tip.style.maxHeight = Math.max(80, available) + "px";
       const above = rect.top - tip.offsetHeight - gap;
       const below = rect.bottom + gap;
-      const top = above >= 12 ? above : Math.min(below, innerHeight - tip.offsetHeight - 12);
+      const top = above >= 12 ? above : Math.min(below, bottom - tip.offsetHeight - 12);
       tip.style.left =
         Math.max(12, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - 12)) + "px";
       tip.style.top = Math.max(12, top) + "px";
@@ -2203,6 +2676,9 @@ synchronized double percent() {
       },
     };
     const symbols = {
+      questions: "M4 5H5 M9 5H21 M4 12H5 M9 12H21 M4 19H5 M9 19H21",
+      repeat: "M20 6V12H14 M20 12A8 8 0 1 0 18 18",
+      more: "M4 12h1 M11.5 12h1 M19 12h1",
       client: "M2 4H22V18H2Z M2 8H22 M8 21H16 M12 18V21",
       server: "M3 3H21V10H3Z M3 14H21V21H3Z M6 6.5H8 M6 17.5H8",
       control: "M9 2H15V8H9Z M12 8V12 M5 16V12H19V16 M2 16H8V22H2Z M16 16H22V22H16Z",
@@ -2373,6 +2849,50 @@ synchronized double percent() {
       return figure;
     }
 
+    // The diagram is part of the question. Only the text answer is a disclosure.
+    function illustratedQuestion(card, heading, number) {
+      const root = make("article", "");
+      root.className = "illustrated";
+      const title = make("h3", "");
+      title.append(...heading.childNodes);
+      const figure = diagram(number);
+      figure.id = "diagram-" + number.replace(".", "-");
+      const tools = make("div", "");
+      tools.className = "diagram-tools";
+      const toggle = action("", () => setDiagramVisible(figure.hidden));
+      toggle.setAttribute("aria-controls", figure.id);
+      function setDiagramVisible(show) {
+        figure.hidden = !show;
+        toggle.setAttribute("aria-expanded", show);
+        toggle.replaceChildren(iconFor("control"), show ? "Скрыть схему" : "Показать схему");
+      }
+      const jump = action("К ответу ↓", () => {
+        card.open = true;
+        heading.focus({ preventScroll: true });
+        card.scrollIntoView({ block: "start" });
+      });
+      tools.append(toggle, jump);
+      const label = make("span", "Показать ответ");
+      heading.append(make("small", number + " "), label);
+      root.append(title, tools, figure, card);
+      function refresh() {
+        const review = mode === "review";
+        tools.hidden = review;
+        label.textContent = card.open ? "Свернуть ответ" : "Показать ответ";
+        jump.hidden = card.open;
+        if (review) setDiagramVisible(card.open);
+      }
+      card.addEventListener("toggle", refresh);
+      setDiagramVisible(true);
+      return {
+        root,
+        title,
+        reset: () => {
+          setDiagramVisible(mode !== "review");
+          refresh();
+        },
+      };
+    }
     const groups = data.map((group, b) => {
       const option = make("option", blocks[b]);
       option.value = b;
@@ -2385,7 +2905,7 @@ synchronized double percent() {
         const heading = prose("summary", q);
         heading.prepend(make("small", number + " "));
         card.append(heading);
-        if (architectures[number]) card.append(diagram(number));
+
         a.split("\n").forEach((paragraph, j) => {
           if (b === 2) {
             const label = make("strong", ["Риск", "Мой выбор", "Альтернатива"][j]);
@@ -2414,14 +2934,12 @@ synchronized double percent() {
           link.href = "guide.html#" + anchor;
           card.append(link);
         }
-        get("cards").append(card);
-        const search = normalize(
-          [...card.children]
-            .filter((node) => !node.matches("figure"))
-            .map((node) => node.textContent)
-            .join(" "),
-        );
-        return { card, number, search, q, b, i };
+        const search = normalize([...card.children].map((node) => node.textContent).join(" "));
+        const illustration = architectures[number] ? illustratedQuestion(card, heading, number) : null;
+        const root = illustration?.root ?? card;
+        root.id = "q-" + number.replace(".", "-");
+        get("cards").append(root);
+        return { card, root, illustration, number, search, q, b, i };
       });
       return { title, cards };
     });
@@ -3351,7 +3869,10 @@ synchronized double percent() {
         get("meter").querySelector('[data-grade="' + grade + '"]').style.width =
           (count(grade) * 100) / items.length + "%";
       }
-      get("review").textContent = "Повторение · " + weak().length;
+      const due = weak().length;
+      get("review").textContent = "Повторение · " + due;
+      get("due").hidden = !due;
+      get("due").textContent = due;
       for (const { number, badge, bar } of items) {
         const grade = ratings[number];
         badge.hidden = !grade;
@@ -3375,7 +3896,7 @@ synchronized double percent() {
       const { card, number } = item;
       item.badge = make("span", "");
       item.badge.className = "badge";
-      card.querySelector("summary").append(item.badge);
+      (item.illustration?.title ?? card.querySelector("summary")).append(item.badge);
       const bar = (item.bar = make("div", ""));
       bar.className = "gradebar";
       bar.setAttribute("role", "group");
@@ -3417,6 +3938,7 @@ synchronized double percent() {
     function show() {
       hideTip();
       visible = [];
+      let illustratedItem;
       const query = normalize(get("query").value.trim());
       const filter = mode === "topics" ? "topic" : "block";
       const selected = Number(get(filter).value);
@@ -3426,7 +3948,8 @@ synchronized double percent() {
       const sections = mode === "topics" ? topics : groups;
       sections.forEach(({ title, cards }, index) => {
         title.hidden = true;
-        for (const { card, number, b, i, search } of cards) {
+        for (const item of cards) {
+          const { card, root, number, b, i, search } = item;
           const matches = /^\d+\.\d+$/.test(query)
             ? number === (query === "2.29" ? "2.20" : query)
             : search.includes(query);
@@ -3437,13 +3960,28 @@ synchronized double percent() {
             : review
               ? reviewList[reviewIndex]?.number === number
               : ticket[b] === i;
-          card.hidden = !included;
+          root.hidden = card.hidden = !included;
           if (included) {
             title.hidden = false;
             visible.push(card);
+            if (item.illustration) illustratedItem = item;
           }
         }
       });
+      const jump = get("jump");
+      jump.hidden = listing || review || !illustratedItem;
+      if (!jump.hidden) {
+        const { number, illustration, root } = illustratedItem;
+        jump.replaceChildren(
+          iconFor("control"),
+          "Схема в вопросе " + number + " · " + architectures[number].name + " ↓",
+        );
+        jump.onclick = () => {
+          illustration.reset();
+          root.scrollIntoView({ block: "start" });
+          root.querySelector(".diagram-tools button").focus({ preventScroll: true });
+        };
+      }
       const count = selected === -1 ? items.length : sections[selected].cards.length;
       get("retry").hidden = !review || visible.length > 0;
       get("again").hidden = !weak().length;
@@ -3475,8 +4013,10 @@ synchronized double percent() {
     function select(name) {
       hideTip();
       clearAudio();
+      removeQuestionLink();
       mode = name;
       const ticketMode = ["draw", "example"].includes(name);
+      showCurrentMode(ticketMode ? "tickets" : name);
       const listing = name === "all" || name === "topics";
       get("sheet").hidden = name !== "cheat";
       get("exam").hidden = name !== "oral";
@@ -3510,7 +4050,10 @@ synchronized double percent() {
         return;
       }
       if (name === "oral") return;
-      for (const { card } of items) card.open = false;
+      for (const { card, illustration } of items) {
+        card.open = false;
+        illustration?.reset();
+      }
       if (name === "example") ticket = sample;
       if (name === "draw") ticket = randomTicket();
       if (name === "review") {
@@ -3523,7 +4066,7 @@ synchronized double percent() {
       const container = get("cards");
       if (container.firstElementChild !== sections[0].title)
         container.replaceChildren(
-          ...sections.flatMap((group) => [group.title, ...group.cards.map((item) => item.card)]),
+          ...sections.flatMap((group) => [group.title, ...group.cards.map((item) => item.root)]),
         );
       show();
     }
@@ -3532,8 +4075,15 @@ synchronized double percent() {
     for (const name of ["draw", "example"]) get(name).onclick = () => select(name);
     get("again").onclick = () => select("review");
     get("explore").onclick = () => select("all");
-    get("query").oninput = show;
-    for (const name of ["block", "level", "topic"]) get(name).onchange = show;
+    get("query").oninput = () => {
+      removeQuestionLink();
+      show();
+    };
+    for (const name of ["block", "level", "topic"])
+      get(name).onchange = () => {
+        removeQuestionLink();
+        show();
+      };
     get("cards").addEventListener(
       "toggle",
       (e) => {
@@ -3569,14 +4119,7 @@ synchronized double percent() {
         heading.className = "topline";
         heading.append(
           make("h3", title),
-          action("Вопрос " + number, () => {
-            select("all");
-            get("query").value = number;
-            show();
-            const card = byNumber.get(number).card;
-            card.open = true;
-            card.scrollIntoView();
-          }),
+          action("Вопрос " + number, () => openQuestion(number)),
         );
         const pair = make("div", "");
         pair.className = "pair";
@@ -3761,8 +4304,9 @@ synchronized double percent() {
       get("cards").hidden = false;
       get("cards").classList.add("exam-mode");
       for (const other of items) {
-        other.card.hidden = other !== item;
+        other.root.hidden = other.card.hidden = other !== item;
         other.card.open = other === item;
+        if (other === item) other.illustration?.reset();
       }
       visible = [item.card];
       get("question").scrollIntoView({ block: "start" });
@@ -3828,17 +4372,54 @@ synchronized double percent() {
       }
     };
     picker.onchange = () => viewDiagram(picker.value);
-    get("scheme-card").onclick = () => {
-      const n = picker.value;
+    const phone = matchMedia("(max-width:760px)");
+    const more = get("sections");
+    const dockIcons = { tickets: "file", all: "questions", schemes: "control", review: "repeat" };
+    for (const btn of get("dock").children) btn.prepend(iconFor(dockIcons[btn.dataset.go] ?? "more"));
+    get("more").onclick = () => more.showModal();
+    more.onclick = (e) => {
+      if (e.target === more && e.clientY < more.getBoundingClientRect().top) more.close();
+    };
+    phone.onchange = () => more.close();
+    function showCurrentMode(name) {
+      const primary = Object.hasOwn(dockIcons, name);
+      for (const btn of document.querySelectorAll("[data-go]")) {
+        btn.setAttribute("aria-pressed", btn.dataset.go === name);
+      }
+      get("more").setAttribute("aria-pressed", !primary);
+    }
+    for (const btn of document.querySelectorAll("[data-go]")) {
+      btn.onclick = () => {
+        more.close();
+        if (btn.dataset.go === "dictionary") {
+          get("dictionary").click();
+          return;
+        }
+        if (btn.getAttribute("aria-pressed") !== "true") get(btn.dataset.go).click();
+        window.scrollTo(0, 0);
+      };
+    }
+
+    function openQuestion(n) {
+      const item = byNumber.get(n);
+      if (!item) return;
       select("all");
       get("query").value = n;
       show();
-      const card = byNumber.get(n).card;
-      card.open = true;
-      card.scrollIntoView();
-    };
+      item.card.open = !item.illustration;
+      history.replaceState(null, "", "#question/" + n);
+      item.root.scrollIntoView({ block: "start" });
+    }
+    function removeQuestionLink() {
+      if (location.hash.startsWith("#question/")) history.replaceState(null, "", location.href.split("#")[0]);
+    }
+    get("scheme-card").onclick = () => openQuestion(picker.value);
     function openDiagramLink() {
       const number = location.hash.split("/")[1];
+      if (location.hash.startsWith("#question/") && byNumber.has(number)) {
+        openQuestion(number);
+        return true;
+      }
       if (!location.hash.startsWith("#schemes")) return false;
       if (diagramNumbers.includes(number)) picker.value = number;
       select("schemes");
