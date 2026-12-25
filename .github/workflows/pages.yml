@@ -1,0 +1,44 @@
+name: Publish study materials
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - exam.html
+      - guide.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare the trainer and link to the matching Java sources
+        run: |
+          mkdir -p site
+          cp exam.html site/index.html
+          cp exam.html site/exam.html
+          sed -E "s#href=\"((src|examples)/[^\"]+\.java)\"#href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/\1\"#g;
+                  s|href=\"exam.html\"|href=\"./\"|g" guide.html > site/guide.html
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
