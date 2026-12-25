@@ -866,65 +866,92 @@
       display: none;
     }
     .illustrated {
+      position: relative;
       border-top: 1px solid var(--line);
-      padding-top: 16px;
-      margin-bottom: 12px;
-    }
-    .illustrated h3 {
-      font-weight: 600;
-      font-size: 17px;
-      margin: 0 0 8px;
-      line-height: 1.55;
+      --toggle-width: 88px;
     }
     .illustrated details {
-      border: 0;
       padding: 0;
+      border: 0;
     }
     .illustrated summary {
-      color: var(--blue);
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: var(--wash);
+      display: block;
+      position: relative;
+      list-style: none;
+      padding: 14px 0 14px 22px;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+    .illustrated summary::-webkit-details-marker {
+      display: none;
+    }
+    .illustrated summary::before {
+      content: "";
+      position: absolute;
+      top: 22px;
+      left: 3px;
+      width: 8px;
+      height: 8px;
+      border: solid var(--blue);
+      border-width: 0 2px 2px 0;
+      transform: rotate(-45deg);
+    }
+    .illustrated details[open] > summary::before {
+      border-color: var(--green);
+      transform: rotate(45deg);
+      top: 20px;
+    }
+    .illustrated details[open] {
+      padding-bottom: 14px;
     }
     .illustrated .architecture {
-      margin: 10px 0;
+      margin: 0 0 14px;
     }
-    .diagram-tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    @media screen {
+      .diagram-toggle:not([hidden]) + details summary {
+        margin-right: calc(var(--toggle-width) + 8px);
+      }
     }
-    .diagram-tools button {
-      font-size: 14px;
+    .diagram-toggle {
+      position: absolute;
+      right: 0;
+      top: 10px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      color: var(--blue);
+      justify-content: center;
+      gap: 6px;
+      width: var(--toggle-width);
+      min-height: 34px;
+      padding: 0;
+      font-size: 14px;
       font-weight: 550;
+      color: var(--blue);
     }
-    .diagram-tools svg {
+    .diagram-toggle svg {
       width: 18px;
       height: 18px;
     }
-
-    #cards.exam-mode .illustrated :is(h3, .diagram-tools) {
+    .diagram-toggle[aria-expanded="true"] {
+      color: var(--paper);
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    #cards.exam-mode .diagram-toggle {
       display: none;
     }
-    #cards.exam-mode .illustrated {
-      padding: 0;
-    }
     @media print {
-      .diagram-tools,
+      .diagram-toggle,
+      .illustrated summary::before,
       #dock,
       #sections {
         display: none !important;
       }
-      .illustrated summary {
-        display: none;
-      }
       .illustrated .architecture[hidden] {
         display: block !important;
+      }
+      .illustrated summary {
+        padding-left: 0;
+        break-after: avoid;
       }
     }
     @media screen and (max-width: 760px) {
@@ -1133,54 +1160,25 @@
         line-height: 1.27;
       }
 
-      #cards summary {
-        display: block;
-        position: relative;
-        line-height: 1.5;
-        padding: 13px 27px 13px 0;
-        list-style: none;
+      .illustrated {
+        --toggle-width: 44px;
       }
-      summary::-webkit-details-marker {
+      .illustrated summary {
+        font-size: 16px;
+        padding-left: 22px;
+        line-height: 1.5;
+      }
+      .diagram-toggle {
+        top: 6px;
+        border-radius: 10px;
+      }
+      .diagram-toggle span {
         display: none;
       }
-      #cards summary::before {
-        content: "";
-        position: absolute;
-        right: 8px;
-        top: 18px;
-        width: 8px;
-        height: 8px;
-        border: solid var(--blue);
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
+      .diagram-toggle svg {
+        width: 20px;
+        height: 20px;
       }
-      #cards details[open] > summary::before {
-        transform: rotate(225deg);
-        top: 22px;
-      }
-      #cards .illustrated summary {
-        padding-left: 12px;
-      }
-      .illustrated h3 {
-        font-size: 16px;
-      }
-      .illustrated details {
-        padding: 0;
-      }
-      .diagram-tools,
-      .diagram-tools button {
-        flex: 1;
-      }
-      .diagram-tools button {
-        justify-content: center;
-        white-space: nowrap;
-        padding: 6px 4px;
-        gap: 5px;
-      }
-      .diagram-tools {
-        gap: 4px;
-      }
-
       .arch-info .topline button,
       .arch-info span {
         font-size: 13px;
@@ -1404,17 +1402,6 @@
     .trace + .arch-info .arch-note {
       min-height: 3.1em;
     }
-    #cards .diagram-tools:not([hidden]) + figure[hidden] + details summary {
-      display: none;
-    }
-    #cards .illustrated details[open] {
-      margin-top: 10px;
-    }
-
-    #cards .diagram-tools button:last-child {
-      color: var(--green);
-      background: color-mix(in srgb, var(--green) 7%, transparent);
-    }
     #ticket-links {
       display: flex;
       align-items: center;
@@ -1445,13 +1432,6 @@
       }
       #actions #expand-diagrams,
       #actions #expand {
-        font-size: 14px;
-      }
-      #cards .illustrated {
-        margin-bottom: 0;
-        padding: 12px 0;
-      }
-      #cards .illustrated .diagram-tools button {
         font-size: 14px;
       }
       .arch-info .topline button {
@@ -4387,67 +4367,44 @@ synchronized double percent() {
       return figure;
     }
 
-    // A question can show its diagram independently of the text answer.
     function illustratedQuestion(card, heading, number) {
       const root = make("article", "");
       root.className = "illustrated";
-      const title = make("h3", "");
-      title.append(...heading.childNodes);
       const figure = diagram(number);
-      const id = number.replace(".", "-");
-      figure.id = "diagram-" + id;
-      card.id = "answer-" + id;
-      const tools = make("div", "");
-      tools.className = "diagram-tools";
-      tools.setAttribute("role", "group");
-      tools.setAttribute("aria-label", "Вопрос " + number);
+      figure.id = "diagram-" + number.replace(".", "-");
       const toggle = action("", () => {
         setDiagramVisible(figure.hidden);
         updateExpand();
         if (phone.matches && !figure.hidden) {
           const fits =
-            figure.offsetHeight + tools.offsetHeight + 32 <= innerHeight - get("dock").offsetHeight;
+            figure.offsetHeight + heading.offsetHeight + 32 <= innerHeight - get("dock").offsetHeight;
           if (fits) figure.scrollIntoView({ block: "nearest" });
-          else tools.scrollIntoView({ block: "start" });
+          else root.scrollIntoView({ block: "start" });
         }
       });
+      toggle.className = "diagram-toggle";
+      toggle.append(iconFor("control"), make("span", "Схема"));
       toggle.setAttribute("aria-controls", figure.id);
-      const answer = action("", () => {
-        if (figure.hidden) {
-          card.open = !card.open;
-          syncAnswer();
-        } else {
-          card.open = true;
-          heading.focus({ preventScroll: true });
-          card.scrollIntoView({ block: "start" });
-        }
-      });
-      answer.setAttribute("aria-controls", card.id);
-      tools.append(toggle, answer);
-      const label = make("span", "Показать ответ");
-      heading.append(make("small", number + " "), label);
-      root.append(title, tools, figure, card);
+      root.append(toggle, card, figure);
 
-      function syncAnswer() {
-        label.textContent = card.open ? "Свернуть ответ" : "Показать ответ";
-        answer.textContent = figure.hidden ? label.textContent : "К ответу ↓";
-        answer.setAttribute("aria-expanded", card.open);
-      }
+      // Keep the most recently opened content directly under the question.
       function setDiagramVisible(show) {
+        if (show && card.open && !card.contains(figure)) heading.after(figure);
         figure.hidden = !show;
         toggle.setAttribute("aria-expanded", show);
-        toggle.replaceChildren(iconFor("control"), show ? "Скрыть схему" : "Показать схему");
-        syncAnswer();
+        toggle.title = (show ? "Скрыть схему" : "Показать схему") + " к вопросу " + number;
+        toggle.setAttribute("aria-label", toggle.title);
       }
       function reset() {
-        tools.hidden = mode === "review";
+        if (!card.open && card.contains(figure)) card.after(figure);
+        toggle.hidden = mode === "review";
         setDiagramVisible(mode === "review" ? card.open : mode !== "all" && mode !== "topics");
       }
       card.addEventListener("toggle", () => {
+        if (!card.open && card.contains(figure)) card.after(figure);
         if (mode === "review") setDiagramVisible(card.open);
-        else syncAnswer();
       });
-      return { root, title, figure, reset, setDiagramVisible };
+      return { root, figure, toggle, reset, setDiagramVisible };
     }
     const groups = data.map((group, b) => {
       const option = make("option", blocks[b]);
@@ -5457,7 +5414,7 @@ synchronized double percent() {
       const { card, number } = item;
       item.badge = make("span", "");
       item.badge.className = "badge";
-      item.illustration.title.append(item.badge);
+      card.querySelector("summary").append(item.badge);
       const bar = (item.bar = make("div", ""));
       bar.className = "gradebar";
       bar.setAttribute("role", "group");
@@ -5549,7 +5506,7 @@ synchronized double percent() {
           const jump = action(number, () => {
             illustration.setDiagramVisible(true);
             root.scrollIntoView({ block: "start" });
-            root.querySelector(".diagram-tools button").focus({ preventScroll: true });
+            illustration.toggle.focus({ preventScroll: true });
           });
           jump.setAttribute("aria-label", number + " · " + diagrams[number].name);
           links.append(jump);
